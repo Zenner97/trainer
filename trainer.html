@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр · Грамматика и лексика ЕГЭ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceff5; --card:#fff; --ink:#181b24; --muted:#5f6878; --line:#e5e9f1;
+  --brand:#3a3fb0; --brand-2:#6166e6; --brand-soft:#edeefc;
+  --accent:#f2a516; --accent-soft:#fdf1da;
+  --ok:#15a34a; --ok-soft:#e6f6ec; --ok-line:#b7e6c6;
+  --bad:#d6293e; --bad-soft:#fcebee; --bad-line:#f4c3cb;
+  --radius:16px; --shadow:0 1px 2px rgba(24,27,36,.04), 0 6px 24px rgba(24,27,36,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px; margin:0 auto; padding:28px 20px 80px}
+button{font-family:inherit; cursor:pointer; border:none; background:none}
+h1,h2,h3{margin:0}
+
+/* ---------- top bar ---------- */
+.top{display:flex; align-items:center; gap:16px; margin-bottom:26px}
+.logo{
+  font-family:"Unbounded",sans-serif; font-weight:800; font-size:22px; letter-spacing:.5px;
+  color:#fff; background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  width:60px; height:60px; border-radius:14px; display:grid; place-items:center; flex:none;
+  box-shadow:var(--shadow);
+}
+.top h1{font-family:"Unbounded",sans-serif; font-weight:700; font-size:21px; line-height:1.15}
+.top .sub{margin:3px 0 0; color:var(--muted); font-size:14px}
+
+/* ---------- overall stats ---------- */
+.stats{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:20px 22px; margin-bottom:30px;
+  display:flex; align-items:center; gap:26px; flex-wrap:wrap;
+}
+.stat{display:flex; flex-direction:column}
+.stat .n{font-family:"Unbounded",sans-serif; font-weight:700; font-size:30px; line-height:1; color:var(--brand)}
+.stat .l{color:var(--muted); font-size:13px; margin-top:6px}
+.stat.accent .n{color:var(--accent)}
+.bar-wrap{flex:1; min-width:160px}
+.bar-top{display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:7px}
+.bar{height:10px; background:var(--brand-soft); border-radius:99px; overflow:hidden}
+.bar > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),#f6bf52); border-radius:99px; transition:width .5s ease}
+
+/* ---------- section + cards ---------- */
+.section-block{margin-bottom:30px}
+.section-head{display:flex; align-items:baseline; gap:10px; margin:0 2px 14px}
+.section-head h2{font-family:"Unbounded",sans-serif; font-weight:600; font-size:16px}
+.section-head .count{color:var(--muted); font-size:13px}
+.cards{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+.card{
+  text-align:left; background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:16px 16px 14px; box-shadow:var(--shadow); transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  display:flex; flex-direction:column; gap:12px; min-height:104px;
+}
+.card:hover{transform:translateY(-2px); border-color:#cfd5ea; box-shadow:0 4px 10px rgba(24,27,36,.07), 0 14px 30px rgba(24,27,36,.08)}
+.card:focus-visible{outline:3px solid var(--brand-2); outline-offset:2px}
+.card .ttl{font-weight:600; font-size:15px; line-height:1.3}
+.card .meta{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto}
+.card .qty{font-size:12.5px; color:var(--muted)}
+.card .mini{height:6px; flex:1; background:var(--brand-soft); border-radius:99px; overflow:hidden; max-width:120px}
+.card .mini > i{display:block; height:100%; width:0; background:var(--accent); border-radius:99px}
+.card .done{font-size:11px; font-weight:600; color:var(--ok); white-space:nowrap}
+
+.reset-row{margin-top:8px; text-align:center}
+.reset-row button{color:var(--muted); font-size:13px; padding:8px 14px; border-radius:10px; border:1px solid transparent}
+.reset-row button:hover{color:var(--bad); background:var(--bad-soft)}
+
+/* ---------- category view ---------- */
+.cat-head{display:flex; align-items:flex-start; gap:14px; margin-bottom:18px}
+.back{
+  flex:none; width:42px; height:42px; border-radius:12px; border:1px solid var(--line);
+  background:var(--card); display:grid; place-items:center; box-shadow:var(--shadow); font-size:18px; color:var(--ink);
+}
+.back:hover{border-color:#cfd5ea}
+.cat-head .info{flex:1; min-width:0}
+.cat-head h2{font-family:"Unbounded",sans-serif; font-weight:600; font-size:18px; line-height:1.2}
+.cat-head .info .sub{color:var(--muted); font-size:13px; margin-top:4px}
+.theory-btn{
+  flex:none; border:1px solid var(--brand); color:var(--brand); background:var(--brand-soft);
+  font-weight:600; font-size:13.5px; padding:9px 14px; border-radius:11px; display:flex; align-items:center; gap:7px;
+}
+.theory-btn:hover{background:#e3e4fb}
+.theory-btn.on{background:var(--brand); color:#fff}
+
+.cat-bar{height:8px; background:var(--brand-soft); border-radius:99px; overflow:hidden; margin-bottom:6px}
+.cat-bar > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),#f6bf52); border-radius:99px; transition:width .35s ease}
+.cat-progress-row{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:18px}
+
+.theory{
+  background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent);
+  border-radius:14px; box-shadow:var(--shadow); padding:6px 22px; margin-bottom:18px;
+  overflow:hidden; max-height:0; padding-top:0; padding-bottom:0; border-width:0; opacity:0;
+  transition:max-height .35s ease, opacity .25s ease, padding .35s ease;
+}
+.theory.open{max-height:1400px; opacity:1; padding-top:18px; padding-bottom:18px; border-width:1px; border-left-width:4px}
+.theory p{margin:.5em 0; font-size:14.5px}
+.theory ul{margin:.5em 0; padding-left:20px}
+.theory li{margin:.35em 0; font-size:14.5px}
+.theory b{color:var(--ink)}
+.theory i{color:var(--brand); font-style:normal; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:13px}
+.theory code{font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12.5px; background:var(--brand-soft); color:var(--brand); padding:1px 6px; border-radius:6px}
+.theory u{text-decoration-color:var(--accent); text-underline-offset:2px}
+
+/* ---------- exercise ---------- */
+.ex{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:26px 24px; margin-bottom:16px;
+}
+.q-index{font-size:12px; font-weight:600; letter-spacing:.4px; color:var(--muted); text-transform:uppercase; margin-bottom:12px}
+.sentence{font-size:18px; line-height:1.7; margin-bottom:20px}
+.slot{
+  display:inline-flex; align-items:center; justify-content:center; min-width:74px; padding:0 10px; height:30px;
+  border-bottom:2px solid var(--brand); margin:0 3px; font-family:"JetBrains Mono",monospace; font-weight:600;
+  color:var(--brand); vertical-align:baseline; transform:translateY(3px); background:var(--brand-soft); border-radius:6px 6px 0 0;
+}
+.slot.filled{color:var(--ink); background:transparent}
+.slot.good{color:var(--ok); border-color:var(--ok); background:var(--ok-soft)}
+.slot.err{color:var(--bad); border-color:var(--bad); background:var(--bad-soft)}
+.cue{
+  display:inline-block; font-family:"JetBrains Mono",monospace; font-weight:600; font-size:12px; letter-spacing:.6px;
+  background:#1c2030; color:#fff; padding:3px 9px; border-radius:7px; margin-left:6px; transform:translateY(-1px);
+}
+
+/* transform input */
+.answer-row{display:flex; gap:10px; align-items:stretch; flex-wrap:wrap}
+.answer-row input{
+  flex:1; min-width:200px; font-family:"JetBrains Mono",monospace; font-size:16px; color:var(--ink);
+  padding:13px 15px; border:1.5px solid var(--line); border-radius:12px; background:#fbfcfe; transition:border-color .15s ease, box-shadow .15s ease;
+}
+.answer-row input:focus{outline:none; border-color:var(--brand-2); box-shadow:0 0 0 3px var(--brand-soft)}
+.answer-row input.good{border-color:var(--ok); background:var(--ok-soft)}
+.answer-row input.err{border-color:var(--bad); background:var(--bad-soft)}
+
+/* MC options */
+.opts{display:grid; gap:10px}
+.opt{
+  display:flex; align-items:center; gap:13px; text-align:left; width:100%;
+  border:1.5px solid var(--line); background:#fbfcfe; border-radius:12px; padding:13px 15px; font-size:15.5px; color:var(--ink);
+  transition:border-color .12s ease, background .12s ease, transform .08s ease;
+}
+.opt:hover:not(:disabled){border-color:#cfd5ea; background:#fff}
+.opt:active:not(:disabled){transform:scale(.995)}
+.opt .key{
+  flex:none; width:26px; height:26px; border-radius:7px; background:var(--brand-soft); color:var(--brand);
+  font-family:"JetBrains Mono",monospace; font-weight:600; font-size:13px; display:grid; place-items:center;
+}
+.opt.good{border-color:var(--ok); background:var(--ok-soft)}
+.opt.good .key{background:var(--ok); color:#fff}
+.opt.err{border-color:var(--bad); background:var(--bad-soft)}
+.opt.err .key{background:var(--bad); color:#fff}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.55}
+
+/* feedback */
+.feedback{min-height:24px; margin-top:16px; font-size:14.5px; font-weight:500; display:flex; align-items:center; gap:8px}
+.feedback.good{color:var(--ok)}
+.feedback.err{color:var(--bad)}
+.feedback .corr{font-family:"JetBrains Mono",monospace; font-weight:600}
+
+/* controls */
+.controls{display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap}
+.btn{
+  font-weight:600; font-size:14.5px; padding:12px 20px; border-radius:12px;
+  background:var(--brand); color:#fff; box-shadow:0 2px 6px rgba(58,63,176,.25); transition:filter .15s ease, transform .08s ease;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:none}
+.btn.ghost:hover{border-color:#cfd5ea; filter:none}
+.btn:disabled{opacity:.4; cursor:default; box-shadow:none}
+.spacer{flex:1}
+.icon-btn{
+  width:44px; height:44px; border-radius:12px; border:1px solid var(--line); background:var(--card);
+  display:grid; place-items:center; font-size:17px; color:var(--muted); box-shadow:var(--shadow);
+}
+.icon-btn:hover{border-color:#cfd5ea; color:var(--ink)}
+
+.counter{font-size:13px; color:var(--muted); text-align:center; margin-top:14px}
+.counter b{color:var(--ink)}
+.counter .ok-n{color:var(--ok)}
+
+/* summary */
+.summary{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:34px 26px; text-align:center;
+}
+.summary .big{font-family:"Unbounded",sans-serif; font-weight:800; font-size:46px; color:var(--brand); line-height:1}
+.summary .big.accent{color:var(--accent)}
+.summary h3{font-family:"Unbounded",sans-serif; font-weight:600; font-size:20px; margin:14px 0 6px}
+.summary p{color:var(--muted); margin:0 0 22px; font-size:14.5px}
+.summary .controls{justify-content:center}
+
+@media (max-width:560px){
+  .wrap{padding:20px 14px 70px}
+  .cards{grid-template-columns:1fr}
+  .stats{gap:18px}
+  .sentence{font-size:16.5px}
+  .answer-row input{min-width:140px}
+  .btn{flex:1; text-align:center}
+  .top h1{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="logo">ЕГЭ</span>
+    <div>
+      <h1>Тренажёр: грамматика и лексика</h1>
+      <p class="sub">Задания 19–24 и 30–36 · английский язык</p>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="stats">
+      <div class="stat"><span class="n" id="sTotal">0</span><span class="l">всего заданий</span></div>
+      <div class="stat accent"><span class="n" id="sDone">0</span><span class="l">пройдено</span></div>
+      <div class="bar-wrap">
+        <div class="bar-top"><span>Общий прогресс</span><span id="sPct">0%</span></div>
+        <div class="bar"><i id="sBar"></i></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head"><h2>Грамматика</h2><span class="count" id="gCount"></span></div>
+      <div class="cards" id="grammarCards"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-head"><h2>Лексика · задания 30–36</h2><span class="count" id="mCount"></span></div>
+      <div class="cards" id="mcCards"></div>
+    </div>
+
+    <div class="reset-row"><button id="resetAll">Сбросить весь прогресс</button></div>
+  </section>
+
+  <!-- CATEGORY -->
+  <section id="category" hidden></section>
+</div>
+
+<script>
+const DATA = {"grammar": [{"id": "comp", "title": "Сравнительная и превосходная степень", "type": "transform", "theory": "\n<p>Степени сравнения зависят от длины прилагательного.</p>\n<ul>\n<li><b>Короткие</b> (1 слог и двусложные на <code>-y</code>): <code>-er</code> / <code>-est</code>. <i>old → older → the oldest; happy → happier → the happiest</i>.</li>\n<li><b>Длинные</b> (2+ слога): <code>more</code> / <code>the most</code>. <i>beautiful → more beautiful → the most beautiful</i>.</li>\n<li>Сравнительная степень + <code>than</code>; превосходная + <code>the</code>.</li>\n</ul>\n<p><b>Исключения:</b> <i>good → better → the best; bad → worse → the worst; little → less → the least; many/much → more → the most; far → farther/further → the farthest/furthest; late → later/latter → the latest/last.</i></p>\n<p><b>Тонкости:</b> <i>farther</i> — о расстоянии, <i>further</i> — «дополнительный» (further improvement); <i>elder/eldest</i> — о старшинстве в семье; <i>latest</i> — «самый новый», <i>last</i> — «последний». Конструкция «чем …, тем …» = <i>the + сравнит., the + сравнит.</i> (<i>the more trees grow, the warmer it becomes</i>).</p>\n", "items": [{"s": "Many people think that exotic seafood dishes are the [BLANK].", "cue": "GOOD", "a": ["best"]}, {"s": "Modern e-books are much [BLANK] for your eyes than they used to be in the past.", "cue": "SAFE", "a": ["safer"]}, {"s": "It is one of the [BLANK] literary correspondences of all time.", "cue": "GREAT", "a": ["greatest"]}, {"s": "It takes an hour or [BLANK] to form a cloud.", "cue": "LITTLE", "a": ["less"]}, {"s": "My [BLANK] chance of survival was gone.", "cue": "GOOD", "a": ["best"]}, {"s": "Yet, the [BLANK] inventions are even more modern and sophisticated.", "cue": "LATE", "a": ["latest"]}, {"s": "Two years [BLANK], they accidentally met at the conference.", "cue": "LATE", "a": ["later"]}, {"s": "Rebecca's house is [BLANK] from the University than mine.", "cue": "FAR", "a": ["farther", "further"]}, {"s": "They expected [BLANK] improvement of the relationship.", "cue": "FAR", "a": ["further"]}, {"s": "[BLANK] they moved to the countryside.", "cue": "LATE", "a": ["later"]}, {"s": "It also has [BLANK] than 400 caves of various shapes.", "cue": "MANY", "a": ["more"]}, {"s": "Kamchatka is a great place to enjoy fishing in some of the [BLANK] locations in the world.", "cue": "BEAUTIFUL", "a": ["most beautiful"]}, {"s": "It is one of the [BLANK] things to see in the animal world.", "cue": "FUNNY", "a": ["funniest"]}, {"s": "The [BLANK] thing about it is that it was a very important speech.", "cue": "BAD", "a": ["worst"]}, {"s": "Besides, the grass is much [BLANK] down here.", "cue": "GREEN", "a": ["greener"]}, {"s": "Parents, teachers and classmates were there to cheer the [BLANK], fastest and most successful athletes in the school.", "cue": "FIT", "a": ["fittest"]}, {"s": "It actually has nine times [BLANK] salt than any other natural body of water.", "cue": "MUCH", "a": ["more"]}, {"s": "Cats are amazing creatures. They have [BLANK] bones than a human.", "cue": "MANY", "a": ["more"]}, {"s": "My [BLANK] sister, Heather, is in her second year in college.", "cue": "OLD", "a": ["older", "elder"]}, {"s": "And the more trees that grow, the [BLANK] the region becomes.", "cue": "WARM", "a": ["warmer"]}, {"s": "When they investigated the circles [BLANK], they found that they had been cut into the land.", "cue": "CLOSELY", "a": ["more closely"]}, {"s": "Spanish has a [BLANK] variety of names for the language than French.", "cue": "GREAT", "a": ["greater"]}, {"s": "It contains some of the [BLANK] pyramids in America.", "cue": "LARGE", "a": ["largest"]}, {"s": "He received a patent in 1950, and Raytheon developed the idea [BLANK] for commercial and industrial use.", "cue": "FAR", "a": ["further"]}, {"s": "The [BLANK] five books recount previously unrecorded adventures from her original three visits.", "cue": "LATE", "a": ["latest"]}, {"s": "A teapot should be made of clay, and teacups should be small - the smaller, the [BLANK].", "cue": "GOOD", "a": ["better"]}]}, {"id": "plural", "title": "Множественное число", "type": "transform", "theory": "\n<p>Множественное число чаще всего = <code>+ s/es</code>, но есть особые формы, которые и проверяют на ЕГЭ.</p>\n<ul>\n<li><b>Чередование гласной:</b> <i>foot → feet, tooth → teeth, man → men, woman → women, mouse → mice, goose → geese</i>.</li>\n<li><b>-f/-fe → -ves:</b> <i>wolf → wolves, life → lives, leaf → leaves, knife → knives</i>.</li>\n<li><b>Особые:</b> <i>child → children</i>.</li>\n<li><b>Сложные с -man:</b> <i>seaman → seamen, craftsman → craftsmen, fireman → firemen</i>.</li>\n</ul>\n<p>Помните: <i>woman</i> читается «вýмэн», <i>women</i> — «вúмин». В предложении ориентируйтесь на глагол: <i>women take care…</i> (мн. ч.).</p>\n", "items": [{"s": "It is because they love the sound of the snow creaking under their [BLANK].", "cue": "FOOT", "a": ["feet"]}, {"s": "It is a series of eight books for [BLANK] written by P.L. Travers.", "cue": "CHILD", "a": ["children"]}, {"s": "It is usually [BLANK] who take care of pot plants.", "cue": "WOMAN", "a": ["women"]}, {"s": "For example, one should eat apples and carrots to keep their [BLANK] healthy.", "cue": "TOOTH", "a": ["teeth"]}, {"s": "This certainly revolutionized human [BLANK] at that time.", "cue": "LIFE", "a": ["lives"]}, {"s": "That beautiful animal with the fluffy fur was a cat who eats [BLANK].", "cue": "MOUSE", "a": ["mice"]}, {"s": "He was a pastoral god, protecting flocks of sheep from [BLANK].", "cue": "WOLF", "a": ["wolves"]}, {"s": "Boys and [BLANK] bring flowers and small presents to girls and women they work or study with.", "cue": "MAN", "a": ["men"]}, {"s": "One of King Minos's [BLANK] would spot and catch them very soon.", "cue": "SEAMAN", "a": ["seamen"]}, {"s": "These [BLANK] have their own section in the State Historical Museum.", "cue": "CRAFTSMAN", "a": ["craftsmen"]}]}, {"id": "pron", "title": "Местоимения", "type": "transform", "theory": "\n<p>В заданиях проверяют выбор нужного разряда местоимения.</p>\n<ul>\n<li><b>Личные:</b> подлежащее <i>I, he, she, we, they, it</i> / дополнение <i>me, him, her, us, them, it</i>.</li>\n<li><b>Притяжательные:</b> перед существительным <i>my, his, her, our, their</i>; самостоятельно <i>mine, his, hers, ours, theirs</i> (<i>these cupcakes are mine; those are Katya's</i>).</li>\n<li><b>Возвратные:</b> <i>myself, himself, herself, itself, ourselves, themselves</i> — когда действие направлено на само подлежащее (<i>she helped herself</i>) или для усиления (<i>the tea itself</i>).</li>\n<li><b>Указательные:</b> <i>this/these</i> (ближе), <i>that/those</i> (дальше).</li>\n</ul>\n<p>«Перед именем стоит — притяжательное; стоит само — абсолютная форма (mine/hers); направлено на себя — возвратное».</p>\n", "items": [{"s": "Spring is the season enjoyed by most people. [BLANK] image is often used in poetry as a metaphor for rebirth.", "cue": "IT", "a": ["its"]}, {"s": "But when driving [BLANK] in his car, he insists on listening to heavy-metal music.", "cue": "I", "a": ["alone", "myself"]}, {"s": "However, it seemed that all of [BLANK] were too shocked to say anything.", "cue": "THEY", "a": ["them"]}, {"s": "At that time as many as 200,000 people lived in Teotihuacan in [BLANK] 2,000 houses.", "cue": "THEY", "a": ["their"]}, {"s": "It may be difficult for [BLANK] to believe it, but January in California is a warm sunny month.", "cue": "WE", "a": ["us"]}, {"s": "These cupcakes are mine, and [BLANK] on the table are Katya's.", "cue": "THAT", "a": ["those"]}, {"s": "She helped [BLANK] plant the seed. Every day he watered it but nothing grew.", "cue": "HE", "a": ["him"]}, {"s": "But she knows that the load of work is [BLANK] and nobody is going to help her.", "cue": "SHE", "a": ["hers"]}, {"s": "The circles existed 6,000 years ago, before Stonehenge [BLANK] had been built.", "cue": "IT", "a": ["itself"]}, {"s": "Some of [BLANK] volcanoes are still active while others can wake up any time.", "cue": "THIS", "a": ["these"]}, {"s": "Items that were once [BLANK] now reside in London Transport's lost property office.", "cue": "THEY", "a": ["theirs"]}, {"s": "She couldn't help wondering how the police would know [BLANK] money it was.", "cue": "WHO", "a": ["whose"]}, {"s": "“Let's look at [BLANK] picture,” she said.", "cue": "YOU", "a": ["your"]}, {"s": "Your car is here. Where is [BLANK]?", "cue": "WE", "a": ["ours"]}, {"s": "Do you know why people use silver and copper in medicine? [BLANK] metals can kill dangerous bacteria.", "cue": "THIS", "a": ["these"]}, {"s": "You may be surprised to know that [BLANK] oranges were not in fact orange - they were green.", "cue": "THAT", "a": ["those"]}, {"s": "For a Chinese tea ceremony, everything is important - not only the tea [BLANK], but also the right water and utensils.", "cue": "ONESELF", "a": ["itself"]}, {"s": "Her final work is a remarkable figure of Mary [BLANK], and it can still be seen today.", "cue": "ONESELF", "a": ["herself"]}]}, {"id": "num", "title": "Числительные (Numbers)", "type": "transform", "theory": "\n<p>Здесь нужны <b>порядковые</b> числительные (the <i>first, second…</i>), а не количественные.</p>\n<ul>\n<li>Базовые неправильные: <i>one → first, two → second, three → third, five → fifth, twelve → twelfth</i>.</li>\n<li>Остальные: <code>+ th</code> — <i>fourth, sixth, seventh, tenth</i>.</li>\n<li>Оканчивается на <code>-y</code> → <code>-ieth</code>: <i>twenty → twentieth, thirty → thirtieth</i>.</li>\n<li>Составные: меняется только последнее слово — <i>twenty-first, thirty-second</i>.</li>\n</ul>\n<p>Перед порядковым обычно стоит <i>the</i>: <i>the twentieth century, the thirteenth birthday</i>.</p>\n", "items": [{"s": "It's the [BLANK] ever cleaning device you can literally take anywhere.", "cue": "ONE", "a": ["first"]}, {"s": "This year, MIT jumped from the fourth to the [BLANK] highest globally ranked university in art and design.", "cue": "TWO", "a": ["second"]}, {"s": "On my last Sports Day I came [BLANK] in the Hammer Throw and was presented with a bronze medal!", "cue": "THREE", "a": ["third"]}, {"s": "When they said that for the [BLANK] time, I lost control.", "cue": "FOUR", "a": ["fourth"]}, {"s": "The flat was on the [BLANK] floor in an old brick building.", "cue": "FIVE", "a": ["fifth"]}, {"s": "It was the [BLANK] of January, my birthday.", "cue": "TWELVE", "a": ["twelfth"]}, {"s": "July 17th was coming. It would be Mark's [BLANK] birthday.", "cue": "THIRTEEN", "a": ["thirteenth"]}, {"s": "Making a party to celebrate her [BLANK] birthday looked like an easy thing to do.", "cue": "FIFTEEN", "a": ["fifteenth"]}, {"s": "It was her [BLANK] birthday in a few days.", "cue": "SIXTEEN", "a": ["sixteenth"]}, {"s": "At the beginning of the [BLANK] century.", "cue": "TWENTY", "a": ["twentieth"]}, {"s": "It was the [BLANK] time the song was recorded.", "cue": "THIRTY", "a": ["thirtieth"]}]}, {"id": "ger", "title": "Герундий", "type": "transform", "theory": "\n<p><b>Герундий</b> (форма <code>-ing</code> в роли существительного) ставится после ряда глаголов и предлогов.</p>\n<ul>\n<li><b>Глаголы:</b> <i>enjoy, give up, stop, start/begin, keep, finish, mind, avoid, thank for</i>. <i>enjoy throwing, give up eating, stop taking</i>.</li>\n<li><b>После предлога</b> — всегда герундий: <i>without talking, connected with recycling, interested in flying</i>.</li>\n<li><b>Устойчивое:</b> <i>go + -ing</i> об активностях: <i>go shopping, go swimming</i>.</li>\n</ul>\n<p>Если форма <code>-ing</code> описывает обстоятельство («делая что-то»), это деепричастный оборот: <i>…cards, showing their love…</i>.</p>\n", "items": [{"s": "Italian people enjoy [BLANK] old things out of the windows on New Year's Day.", "cue": "THROW", "a": ["throwing"]}, {"s": "I ran away in fear, without [BLANK] to the kind beautiful animal.", "cue": "TALK", "a": ["talking"]}, {"s": "Scientists could start [BLANK] the language of ancient Egyptians.", "cue": "STUDY", "a": ["studying"]}, {"s": "If you often feel tired, you should give up [BLANK] junk food and eat more fruit and nuts.", "cue": "EAT", "a": ["eating"]}, {"s": "What you care about is [BLANK] me.", "cue": "EAT", "a": ["eating"]}, {"s": "We should all stop [BLANK] so many selfies.", "cue": "TAKE", "a": ["taking"]}, {"s": "One of their newest inventions is connected with [BLANK] paper.", "cue": "RECYCLE", "a": ["recycling"]}, {"s": "He smiled and thanked them for [BLANK] the airline.", "cue": "FLY", "a": ["flying"]}, {"s": "So I went [BLANK].", "cue": "SHOP", "a": ["shopping"]}, {"s": "In kindergartens they learn poems and make handmade cards, [BLANK] their love to mothers and grandmothers.", "cue": "SHOW", "a": ["showing"]}]}, {"id": "part", "title": "Причастие", "type": "transform", "theory": "\n<p><b>Причастие</b> определяет существительное.</p>\n<ul>\n<li><b>Participle I</b> (<code>-ing</code>) — активное, «делающий»: <i>a crying baby, the man calling us</i>.</li>\n<li><b>Participle II</b> (V3 / <code>-ed</code>) — пассивное, «сделанный»: <i>a camera installed, monasteries built, research organised</i>.</li>\n</ul>\n<p>Проверка: предмет <b>сам</b> делает действие → -ing; над предметом действие <b>совершают</b> → V3. <i>a camera installed</i> = камеру установили (V3). В начале предложения часто стоит причастный оборот: <i>Founded in 1607, the colony…</i> (т.к. колонию основали — V3).</p>\n", "items": [{"s": "It is very small and has a digital camera [BLANK].", "cue": "INSTALL", "a": ["installed"]}, {"s": "It is famous for the ancient monasteries [BLANK] right on the eroded rocks.", "cue": "BUILD", "a": ["built"]}, {"s": "Most past human activity occurred before any [BLANK] record.", "cue": "WRITE", "a": ["written"]}, {"s": "Australia has a strong identity based on research [BLANK] by the Australia Day Council.", "cue": "ORGANISE", "a": ["organised", "organized"]}, {"s": "[BLANK] at Jamestown in 1607, the Virginia Colony was home to about 700 people by 1619.", "cue": "FOUND", "a": ["founded"]}, {"s": "The herd is led by the oldest and often largest female in the herd, [BLANK] a matriarch.", "cue": "CALL", "a": ["called"]}]}, {"id": "partger", "title": "Причастия и деепричастия", "type": "transform", "theory": "\n<p>Здесь смешаны причастия и деепричастия — выбор между <code>-ing</code> и <code>V3</code>.</p>\n<ul>\n<li><b>-ing</b>: либо активное причастие (<i>a creature, illustrating an idea</i>), либо деепричастие-обстоятельство (<i>stopping briefly in London…</i> = «остановившись»).</li>\n<li><b>V3 (Participle II)</b>: действие совершено над предметом (<i>a bridge designed by Foster; Africans kidnapped…</i>).</li>\n</ul>\n<p>Логика: подлежащее <b>действует</b> само → -ing; подлежащее <b>испытывает</b> действие → V3. <i>arrived and were bought by colonists</i> — людей купили (пассив/V3).</p>\n", "items": [{"s": "When the news reached Harold, he rushed his army back south, [BLANK] only briefly in London to gather extra forces.", "cue": "STOP", "a": ["stopping"]}, {"s": "80% of Australians believe Australia has a strong identity, based on research [BLANK] by the Australia Day Council of NSW in 2008.", "cue": "ORGANISE", "a": ["organised", "organized"]}, {"s": "All our students enjoy two day trips each week, [BLANK] cultural sites as well as much more cheerful attractions.", "cue": "VISIT", "a": ["visiting"]}, {"s": "On this day the first Africans arrived in the British colony of Virginia and [BLANK] by English colonists.", "cue": "BUY", "a": ["were bought", "bought"]}, {"s": "He started [BLANK] the syrup diluted with soda-water to customers.", "cue": "SERVE", "a": ["serving"]}, {"s": "I was lying in bed, [BLANK] a book.", "cue": "READ", "a": ["reading"]}, {"s": "It is very small and has a digital camera [BLANK].", "cue": "INSTALL", "a": ["installed"]}, {"s": "It involved long hours in the computer lab [BLANK] lectures and assignments.", "cue": "PREPARE", "a": ["preparing"]}, {"s": "It is famous for the ancient monasteries [BLANK] right on the eroded rocks.", "cue": "BUILD", "a": ["built"]}, {"s": "Most human activity is in the past, and most past human activity occurred before any [BLANK] record.", "cue": "WRITE", "a": ["written"]}, {"s": "The legends of Ancient Greece tell us about a mythical creature, [BLANK] “part man and part bull”, the Minotaur.", "cue": "CALL", "a": ["called"]}, {"s": "The Millennium Bridge, [BLANK] by the architect Sir Norman Foster, is one of the most popular bridges in London.", "cue": "DESIGN", "a": ["designed"]}]}, {"id": "tense", "title": "Времена", "type": "transform", "theory": "\n<p>Время подсказывают маркеры и логика повествования.</p>\n<ul>\n<li><b>Present Simple</b> — факты, правило: <i>winter is a good time</i>. Маркеры: <i>usually, always</i>.</li>\n<li><b>Present Continuous</b> — сейчас: <i>our flowers are blooming now</i>.</li>\n<li><b>Present Perfect</b> — результат к настоящему, <i>since / ever since / in recent years</i>: <i>it has become…</i>.</li>\n<li><b>Past Simple</b> — завершённое в прошлом, есть дата: <i>he won the prize in 1953</i>.</li>\n<li><b>Past Continuous</b> — процесс в прошлом: <i>the radar he was working on…</i>.</li>\n<li><b>Past Perfect</b> — «предпрошедшее», раньше другого прошлого: <i>we discovered we had forgotten…; she had been training for six months</i>.</li>\n<li><b>Future / would</b> — будущее; в косвенной речи будущее заменяется на <i>would</i>: <i>told me he would come home late</i>.</li>\n</ul>\n<p>Отрицания со словами‑подсказками: <i>NOT BE → is not, NOT CAN → cannot/can't, NOT KNOW → do not know</i>.</p>\n", "items": [{"s": "You only have to remember that winter [BLANK] a good time to visit the area, as winters here are very cold.", "cue": "NOT BE", "a": ["is not", "isn't"]}, {"s": "“Here our flowers [BLANK] now. Let's hold a festival to tell the world about our paradise.”", "cue": "BLOOM", "a": ["are blooming"]}, {"s": "“Oh, the same thing he did,” Paul [BLANK] to respond. “It's not right to keep that kind of money.”", "cue": "NOT HESITATE", "a": ["did not hesitate", "didn't hesitate"]}, {"s": "In recent years, Moab [BLANK] a unicycling playground too.", "cue": "BECOME", "a": ["has become"]}, {"s": "You can hear this sound only at around -5. If it is warmer or colder, you [BLANK] hear it.", "cue": "NOT CAN", "a": ["cannot", "can't"]}, {"s": "Once he noticed that microwaves from the radar set he [BLANK] on had melted the candy bar in his pocket.", "cue": "WORK", "a": ["was working"]}, {"s": "Bread is always on our table. However, we [BLANK] who invented it.", "cue": "NOT KNOW", "a": ["do not know", "don't know"]}, {"s": "She told the boy to be quiet, but the child [BLANK] even more and more loudly.", "cue": "SCREAM", "a": ["screamed"]}, {"s": "He even [BLANK] the Nobel Prize in Literature in 1953.", "cue": "WIN", "a": ["won"]}, {"s": "Since that time bread [BLANK] in many ways.", "cue": "CHANGE", "a": ["has changed"]}, {"s": "There's no doubt that in the future more drivers [BLANK] them.", "cue": "USE", "a": ["will use"]}, {"s": "It was the day of the city marathon. Cindy [BLANK] for it for more than six months and was now ready.", "cue": "TRAIN", "a": ["had been training"]}, {"s": "Her voice was so unique that it [BLANK] the golden standard ever since she started to perform.", "cue": "BE", "a": ["has been"]}, {"s": "It [BLANK] dark gradually, and she couldn't see her notebook very well.", "cue": "GET", "a": ["was getting"]}, {"s": "A sleepy female voice told me he was at work and [BLANK] home late in the evening.", "cue": "COME", "a": ["would come"]}, {"s": "Alice was late because she [BLANK] the bus.", "cue": "MISS", "a": ["had missed"]}, {"s": "“I [BLANK] fond of music for a long time, but never mind, go on playing,” was Shaw's answer.", "cue": "BE", "a": ["have been"]}, {"s": "There is no doubt that people [BLANK] to experiment with flavours and tastes of bread in the future.", "cue": "CONTINUE", "a": ["will continue"]}, {"s": "They hoped a pot plant [BLANK] them good luck.", "cue": "BRING", "a": ["would bring"]}, {"s": "When we got there, we discovered that we [BLANK] to take the fishing rods.", "cue": "FORGET", "a": ["had forgotten"]}, {"s": "So he [BLANK] the pen down. He decided to wait to sign the document until his hand was steady.", "cue": "PUT", "a": ["put"]}, {"s": "Apollo was an oracle, and people travelled there to learn what the future [BLANK] for them.", "cue": "HOLD", "a": ["held"]}, {"s": "A very young mouse returned to tell his mother of the wonderful creatures he [BLANK].", "cue": "SEE", "a": ["had seen"]}, {"s": "Over time, it [BLANK] into a sophisticated social and cultural activity.", "cue": "DEVELOP", "a": ["developed", "had developed"]}, {"s": "This is a city of war. Over its long history, Valetta [BLANK] the attacks of the Ottomans, the Italians, and even the Nazis.", "cue": "STAND", "a": ["has stood", "stood", "has withstood", "withstood"]}]}, {"id": "actpass", "title": "Актив и пассив", "type": "transform", "theory": "\n<p><b>Пассив</b> = <code>be + V3</code>. Подлежащее <b>не делает</b> действие, а испытывает его; деятель часто вводится через <code>by</code>.</p>\n<ul>\n<li><i>Basketball was invented by Dr Naismith.</i> — изобрели (пассив).</li>\n<li><i>Scientists have explored the crater.</i> — учёные сами исследуют (актив).</li>\n<li>Время «прячется» в глаголе <i>be</i>: <i>is named, was built, has been introduced, will be used</i>.</li>\n</ul>\n<p><b>Безличные конструкции:</b> <i>It is believed/considered/said that… ; X is meant to / is considered to…</i>. <i>Football was meant to keep people healthy; he is considered to have invented it.</i></p>\n<p>Проверка: подставьте «кем-то». Если смысл сохраняется — пассив (V3).</p>\n", "items": [{"s": "The trip led by the Russian navy officer Yuri Lysyansky [BLANK] a great contribution to the study of the oceans.", "cue": "MAKE", "a": ["made"]}, {"s": "It appeared when the Mackeys Hotel [BLANK] there in 1883.", "cue": "BUILD", "a": ["was built"]}, {"s": "Since then, scientists [BLANK] the crater for many years, but there are still many secrets inside it.", "cue": "EXPLORE", "a": ["have explored", "have been exploring"]}, {"s": "It [BLANK] Ebenezer Place. It is only 2.06 metres long.", "cue": "CALL", "a": ["is called"]}, {"s": "However, this place [BLANK] in Antarctica.", "cue": "SITUATE", "a": ["is situated"]}, {"s": "People [BLANK] this myth for a long time.", "cue": "BELIEVE", "a": ["believed", "have believed"]}, {"s": "It was then that I [BLANK] out that when a commercial is on, the volume goes up a bit.", "cue": "FIND", "a": ["found"]}, {"s": "Since that time people [BLANK] to make many things from oranges - from juice to marmalade.", "cue": "LEARN", "a": ["have learned", "have learnt"]}, {"s": "The machine can recycle waste paper. It [BLANK] to the public several months ago.", "cue": "INTRODUCE", "a": ["was introduced"]}, {"s": "Julian Checkley said his suit [BLANK] by a character in a video game.", "cue": "INSPIRE", "a": ["was inspired"]}, {"s": "When a calf is born, it [BLANK] and protected by the whole matriarchal herd.", "cue": "RAISE", "a": ["is raised"]}, {"s": "It [BLANK] the top university in the world for architecture some years ago.", "cue": "NAME", "a": ["was named"]}, {"s": "We [BLANK] to create a false image of ourselves to be loved by others.", "cue": "NOT NEED", "a": ["do not need", "don't need"]}, {"s": "Dolphins sleep with one eye open, whereas sharks [BLANK] moving during their sleep, as they breathe only while moving.", "cue": "NOT STOP", "a": ["do not stop", "don't stop"]}, {"s": "It's Mickey Mouse which [BLANK] by children all over the world.", "cue": "LOVE", "a": ["is loved"]}, {"s": "She [BLANK] a flashlight and imagined how nice it would be to have a paper that glows in the dark.", "cue": "NOT USE", "a": ["did not use", "didn't use"]}, {"s": "Basketball [BLANK] by Dr James Naismith at Springfield, Massachusetts, in 1891.", "cue": "INVENT", "a": ["was invented"]}, {"s": "Basketball [BLANK] by men and women at all levels, from the professional level to high schools and clubs.", "cue": "PLAY", "a": ["is played"]}, {"s": "When President Lincoln was ready to sign the Proclamation, his hands [BLANK] because he was very nervous.", "cue": "SHAKE", "a": ["were shaking", "shook"]}, {"s": "A big advantage is that this machine [BLANK] any harmful emissions.", "cue": "NOT PRODUCE", "a": ["does not produce", "doesn't produce"]}, {"s": "Maria Callas could sing anything, from Rossini to Wagner. Maria [BLANK] in Greece.", "cue": "EDUCATE", "a": ["was educated"]}, {"s": "Football [BLANK] to keep people healthy and to encourage a sense of fair play.", "cue": "MEAN", "a": ["was meant"]}, {"s": "Alexander Walcott [BLANK] to have invented it.", "cue": "CONSIDER", "a": ["is considered"]}, {"s": "Now van Gogh's pictures [BLANK] masterpieces and cost a lot of money.", "cue": "CONSIDER", "a": ["are considered"]}, {"s": "Smart box technology is one example of how car GPS tracking systems [BLANK] to lower car insurance.", "cue": "USE", "a": ["are used"]}, {"s": "It [BLANK] to be about 4.2 billion years old, whereas our planet is about 4.75 billion years old.", "cue": "BELIEVE", "a": ["is believed"]}, {"s": "Zoos [BLANK] to draw people's attention to the wildlife and raise public awareness of animal welfare issues.", "cue": "MEAN", "a": ["are meant"]}]}, {"id": "mix", "title": "Причастие, деепричастие, пассив, актив", "type": "transform", "theory": "\n<p>Смешанный блок: пассив, актив, причастие и деепричастие в одном задании. Решайте по роли слова в предложении.</p>\n<ul>\n<li><b>Сказуемое + by</b> → пассив <code>be + V3</code>: <i>it is included in the Site; forts were linked by a road</i>.</li>\n<li><b>Определение к существительному</b> → причастие: -ing (активное) или V3 (пассивное): <i>a holiday celebrated by families; a miniseries starring Chamberlain</i>.</li>\n<li><b>Обстоятельство («делая…»)</b> → деепричастие -ing: <i>…float, illustrating an idea; …crossed, proving that…</i>.</li>\n</ul>\n<p>Сначала спросите: это сказуемое, определение или обстоятельство? Затем — предмет действует сам (-ing) или над ним действуют (V3)?</p>\n", "items": [{"s": "It forms part of the Kronotsky Nature Reserve, which in turn [BLANK] in the World Heritage Site known as the Volcanoes of Kamchatka.", "cue": "INCLUDE", "a": ["is included"]}, {"s": "There is a set of several gigantic, abnormally shaped stone pillars [BLANK] west of the Ural mountains in the Komi Republic.", "cue": "LOCATE", "a": ["located"]}, {"s": "Stonehenge is perhaps the world's most famous prehistoric monument. It [BLANK] in several stages.", "cue": "ERECT", "a": ["was erected"]}, {"s": "When the news of William's landing reached Harold, he rushed his army back south, [BLANK] only briefly in London.", "cue": "STOP", "a": ["stopping"]}, {"s": "Considerable parts of the book [BLANK] to Tolstoy's theory of history.", "cue": "DEVOTE", "a": ["are devoted"]}, {"s": "This period [BLANK] by several key events, both military and civilian.", "cue": "MARK", "a": ["was marked"]}, {"s": "The forts here [BLANK] by a road, now known as the Stanegate, between Corbridge and Carlisle.", "cue": "LINK", "a": ["were linked"]}, {"s": "The idea for the Harry Potter novels came from nowhere while she [BLANK] on a train to London.", "cue": "GO", "a": ["was going"]}, {"s": "Like many of my fellow travellers, I usually ignore the safety announcement [BLANK] by the flight attendant.", "cue": "GIVE", "a": ["given"]}, {"s": "It involved long hours in the computer lab [BLANK] lectures and assignments.", "cue": "PREPARE", "a": ["preparing"]}, {"s": "In 1983 it was adapted into a TV miniseries [BLANK] Richard Chamberlain and Rachel Ward.", "cue": "STAR", "a": ["starring"]}, {"s": "The queen of the parade rides on a special float which [BLANK] from over 250,000 flowers.", "cue": "MAKE", "a": ["is made"]}, {"s": "The creatures are often stereotypes of human characteristics, [BLANK] some important idea or message.", "cue": "ILLUSTRATE", "a": ["illustrating"]}, {"s": "Dahl [BLANK] after the Polar explorer Roald Amundsen, a national hero in Norway at the time.", "cue": "NAME", "a": ["was named"]}, {"s": "On 17 May 1970 Ra successfully crossed the Atlantic, [BLANK] that ancient civilizations had enough skill to reach America before Columbus.", "cue": "PROVE", "a": ["proving"]}, {"s": "On 15 March 1992 St Patrick's Day [BLANK] in Moscow.", "cue": "CELEBRATE", "a": ["was celebrated"]}, {"s": "With a laugh, Apollo gave her the gift, [BLANK] about the reward.", "cue": "DREAM", "a": ["dreaming"]}, {"s": "Shortly before his death he wrote the manifesto [BLANK] the people of the world about the danger of nuclear catastrophe.", "cue": "WARN", "a": ["warning"]}, {"s": "All our students enjoy two day trips each week, [BLANK] cultural sites as well as much more cheerful attractions.", "cue": "VISIT", "a": ["visiting"]}, {"s": "Paul Samuelson [BLANK] at the University of Chicago in Illinois and at Harvard University.", "cue": "EDUCATE", "a": ["was educated"]}, {"s": "I was lying in bed, [BLANK] a book.", "cue": "READ", "a": ["reading"]}, {"s": "The minute Apollo saw Cassandra, he fell in love. Apollo [BLANK] by her grace.", "cue": "IMPRESS", "a": ["was impressed"]}, {"s": "Defender of the Fatherland Day is a national holiday [BLANK] by schools, families, and workplaces across Russia.", "cue": "CELEBRATE", "a": ["celebrated"]}, {"s": "The holiday [BLANK] on 23 February, a date that marks the founding of the Red Army in 1918.", "cue": "HOLD", "a": ["is held"]}, {"s": "Many people give gifts to men in their lives, [BLANK] from handmade crafts to practical items like tools or books.", "cue": "RANGE", "a": ["ranging"]}, {"s": "Animals are taken good care of and looked after by [BLANK] staff and vets.", "cue": "TRAIN", "a": ["trained"]}]}, {"id": "cond", "title": "Conditionals", "type": "transform", "theory": "\n<p>Условные предложения (Conditionals):</p>\n<ul>\n<li><b>Type 0</b> — общая истина: <i>If</i> + Present, … Present. <i>If the driver doesn't break the rules, he gets a discount.</i></li>\n<li><b>Type 1</b> — реальное будущее: <i>If</i> + Present, … <i>will</i> + V. <i>If he hears a baby crying, he will come running.</i></li>\n<li><b>Type 2</b> — нереальное настоящее/будущее: <i>If</i> + Past, … <i>would</i> + V. <i>If he found money, what would he do?</i> (с <i>be</i> часто <i>were</i>).</li>\n<li><b>Type 3</b> — нереальное прошлое: <i>If</i> + Past Perfect, … <i>would have</i> + V3.</li>\n</ul>\n<p><b>I wish</b> о настоящем — глагол в Past (<i>I wish my job were…/was…</i>). <i>NOT CAN</i> в условии → <i>could not / couldn't</i>.</p>\n", "items": [{"s": "People believe that if you have certain pot plants at home, you [BLANK] many illnesses.", "cue": "NOT GET", "a": ["will not get", "won't get"]}, {"s": "She asked her friend Paul what he would do if he [BLANK] a large amount of money.", "cue": "FIND", "a": ["found"]}, {"s": "If the driver [BLANK] the rules, he gets a discount or an insurance premium.", "cue": "NOT BREAK", "a": ["does not break", "doesn't break"]}, {"s": "If you wanted to spend 30 seconds looking at each piece of art there, it [BLANK] you 100 days to see the entire museum.", "cue": "TAKE", "a": ["would take"]}, {"s": "He pointed out that any science fiction book [BLANK] a success if the author followed these two principles.", "cue": "BE", "a": ["would be"]}, {"s": "He will also come running up to the TV if he [BLANK] a baby crying or little kids playing.", "cue": "HEAR", "a": ["hears"]}, {"s": "He added that he [BLANK] to anything else if only I promised not to sing along.", "cue": "LISTEN", "a": ["would listen"]}, {"s": "If nobody claims the money after a certain period of time, the police [BLANK] it back to the builder.", "cue": "GIVE", "a": ["will give", "would give"]}, {"s": "If you [BLANK] enough time to go to the gym, you might take up Scandinavian walking.", "cue": "NOT HAVE", "a": ["do not have", "don't have"]}, {"s": "If it is warmer or colder, you [BLANK] hear it.", "cue": "NOT CAN", "a": ["cannot", "can't"]}, {"s": "Martha wishes her job [BLANK] as highly paid as some of the other employees'.", "cue": "BE", "a": ["were", "was"]}]}, {"id": "wf", "title": "Словообразование", "type": "transform", "theory": "\n<p>Словообразование: меняйте часть речи нужным суффиксом или приставкой. Опора — слово рядом (артикль → существительное, наречие → прилагательное и т. д.).</p>\n<ul>\n<li><b>Существительные:</b> <code>-tion, -sion, -ment, -ity, -ness, -ance/-ence, -er/-or/-ist, -ship, -hood</code>. <i>compose→composer, govern→government, aware→awareness, popula(te)→population</i>.</li>\n<li><b>Прилагательные:</b> <code>-ful, -less, -ous, -ive, -al, -able/-ible, -ic, -y</code>. <i>colour→colourful, count→countless, create→creative, beauty→beautiful</i>.</li>\n<li><b>Наречия:</b> <code>+ ly</code>. <i>actual→actually, quick→quickly, high→highly</i>.</li>\n<li><b>Глаголы:</b> <code>-ise/-ize, -en, re-</code>. <i>symbol→symbolise, print→reprint, place→replace</i>.</li>\n</ul>\n<p><b>Отрицательные приставки:</b> <code>un-, in-, im-, il-, ir-, dis-, mis-</code>. <i>usual→unusual, possible→impossible, able→unable, healthy→unhealthy, credible→incredible, courage→discourage</i>. По смыслу: если нужно «не / противоположность» — добавьте приставку (<i>unforgettable, unpredictable, regardless</i>).</p>\n<p>Часто требуется <b>множественное число</b> образованного существительного: <i>differences, transformations, relationships, eruptions</i>.</p>\n", "items": [{"s": "His mother is a piano teacher and his father is a pianist and a [BLANK].", "cue": "COMPOSE", "a": ["composer"]}, {"s": "He was only three years old when he managed to [BLANK] on his piano at home a melody he had heard on television.", "cue": "PRODUCE", "a": ["reproduce", "produce"]}, {"s": "In 1990 young Denis won a prize at the New Names Charitable Foundation [BLANK] in Irkutsk.", "cue": "COMPETE", "a": ["competition"]}, {"s": "In 1994 he took part in his first [BLANK] piano contest in Johannesburg, South Africa.", "cue": "NATIONAL", "a": ["international"]}, {"s": "He is now a world-famous pianist with [BLANK] awards and a massive fan base.", "cue": "VARY", "a": ["various"]}, {"s": "It has been focusing on embracing the world's [BLANK] of cultures.", "cue": "VARY", "a": ["variety"]}, {"s": "Thousands of [BLANK] to Australia go to see Uluru.", "cue": "VISIT", "a": ["visitors"]}, {"s": "While some people believe it to be the largest monolith in the world, this title is [BLANK] held by Mount Augustus.", "cue": "ACTUAL", "a": ["actually"]}, {"s": "These can be just subtle [BLANK] when it rains.", "cue": "DIFFER", "a": ["differences"]}, {"s": "However, the view undergoes amazing [BLANK] when caught by the spectacular sunset rays.", "cue": "TRANSFORM", "a": ["transformations", "transformation"]}, {"s": "This is so partially because the surface of Uluru is full of [BLANK] caves and holes due to erosion.", "cue": "USUAL", "a": ["unusual"]}, {"s": "Uluru is a sacred site, and guides [BLANK] tourists from climbing the rock.", "cue": "COURAGE", "a": ["discourage"]}, {"s": "Sometimes, our teachers [BLANK] to take part in different competitions.", "cue": "COURAGE", "a": ["encourage"]}, {"s": "This [BLANK] celebration is definitely a spectacular sight.", "cue": "COLOUR", "a": ["colourful", "colorful"]}, {"s": "During the festival people can enjoy looking at [BLANK] lanterns in the dark sky.", "cue": "COUNT", "a": ["countless"]}, {"s": "[BLANK], the main lantern at the festival has the Chinese zodiac sign of the respective year.", "cue": "CERTAIN", "a": ["certainly"]}, {"s": "The festival includes fireworks displays and [BLANK] activities like lantern making.", "cue": "CREATE", "a": ["creative"]}, {"s": "This is [BLANK] a palace drama based on a true story.", "cue": "ACTUAL", "a": ["actually"]}, {"s": "The first season caught attention, but the second went even deeper into the characters and their [BLANK].", "cue": "RELATION", "a": ["relationships", "relations"]}, {"s": "The most [BLANK] episodes are undoubtedly the ones devoted to Elizabeth II as a monarch.", "cue": "INTEREST", "a": ["interesting"]}, {"s": "She has to deal with her prime ministers and the [BLANK], with the press, and with the Kennedys.", "cue": "GOVERN", "a": ["government"]}, {"s": "You can also enjoy the [BLANK] settings and the costumes created for the show.", "cue": "BEAUTY", "a": ["beautiful"]}, {"s": "And it's [BLANK] to forget some of the scenes from the Second World War history.", "cue": "POSSIBLE", "a": ["impossible"]}, {"s": "It has one of the biggest art [BLANK] in the world with more than two million objects.", "cue": "COLLECT", "a": ["collections"]}, {"s": "Among them you can find anything from Egyptian temples to American [BLANK].", "cue": "PAINT", "a": ["paintings"]}, {"s": "The museum has [BLANK] examples of ancient Egyptian art, some dating back to the Paleolithic era.", "cue": "WONDER", "a": ["wonderful"]}, {"s": "The Met is [BLANK] worth visiting.", "cue": "REAL", "a": ["really"]}, {"s": "Later Ferapont built a wooden church and other [BLANK].", "cue": "CONSTRUCT", "a": ["constructions"]}, {"s": "The [BLANK] of many historical places in St. Petersburg after the war took many years.", "cue": "CONSTRUCT", "a": ["reconstruction"]}, {"s": "All through the show the master of the ceremony [BLANK] makes jokes with special clowns.", "cue": "CONSTANT", "a": ["constantly"]}, {"s": "However, the monastery remained both a [BLANK] and popular place even without him.", "cue": "FAME", "a": ["famous"]}, {"s": "Now tourists can enjoy its [BLANK] frescoes, created in 1502.", "cue": "AMAZE", "a": ["amazing"]}, {"s": "It is [BLANK] known as the Commonwealth.", "cue": "NORMAL", "a": ["normally"]}, {"s": "It is a [BLANK] association of 53 member states, nearly all former territories of the British Empire.", "cue": "POLITICS", "a": ["political"]}, {"s": "The Commonwealth dates back to the early 20th century when the former territories gained more [BLANK].", "cue": "INDEPENDE", "a": ["independence"]}, {"s": "It is a union of the [BLANK] importance.", "cue": "GLOBE", "a": ["global"]}, {"s": "There are even rodeo schools which keep it alive and [BLANK].", "cue": "PROFESSION", "a": ["professional"]}, {"s": "The [BLANK] usually starts with an opening ceremony by horsemen dressed in bright colours.", "cue": "PERFORM", "a": ["performance"]}, {"s": "The area includes many breathtaking [BLANK] wonders and reveals much about Aboriginal legends.", "cue": "NATURE", "a": ["natural"]}, {"s": "Located in the Red Centre, Uluru is one of the most [BLANK] sights in Australia.", "cue": "FORGET", "a": ["unforgettable"]}, {"s": "Here you can learn more about the cultural [BLANK] of the area and meet some local wildlife.", "cue": "SIGNIFICAN", "a": ["significance"]}, {"s": "[BLANK] ranges from budget to luxury.", "cue": "ACCOMMODATE", "a": ["accommodation"]}, {"s": "There are even [BLANK] opportunities if you're brave enough for that!", "cue": "CAMP", "a": ["camping"]}, {"s": "So in Whistler a [BLANK] can enjoy a lively town atmosphere throughout the year.", "cue": "TOUR", "a": ["tourist"]}, {"s": "The Vancouver Aquarium is a public aquarium. It is [BLANK] located in Stanley Park, a popular area.", "cue": "CONVENIENT", "a": ["conveniently"]}, {"s": "In addition to being a major [BLANK] for Vancouver, the aquarium is a centre for marine research.", "cue": "ATTRACT", "a": ["attraction"]}, {"s": "It was one of the first facilities to invite [BLANK] into the galleries to interpret animal behaviour.", "cue": "SCIENCE", "a": ["scientists"]}, {"s": "So a visit to the aquarium is not only pleasant, but also [BLANK].", "cue": "EDUCATION", "a": ["educational"]}, {"s": "The aquarium remains a nonprofit organisation. Its [BLANK] is the City of Vancouver.", "cue": "OWN", "a": ["owner"]}, {"s": "This [BLANK] building, inspired by Italian Renaissance, can boast of enormous bronze doorways.", "cue": "ORIGIN", "a": ["original"]}, {"s": "The services were revived in 1990 and take place regularly on big [BLANK] holidays and Sundays.", "cue": "RELIGION", "a": ["religious"]}, {"s": "In his early [BLANK] Vrubel was very weak because of the harsh Siberian climate.", "cue": "CHILD", "a": ["childhood"]}, {"s": "[BLANK], his family moved to warmer regions, where Vrubel quickly got better.", "cue": "FORTUNATE", "a": ["fortunately"]}, {"s": "Mikhail Vrubel showed his [BLANK] talent at the age of 10.", "cue": "ARTIST", "a": ["artistic"]}, {"s": "That is why his father hired a private [BLANK] so that he could learn advanced painting techniques.", "cue": "TEACH", "a": ["teacher"]}, {"s": "While studying at university, Vrubel practised art only through making [BLANK] for books.", "cue": "ILLUSTRATE", "a": ["illustrations"]}, {"s": "The Family Fun Tent provides free [BLANK] for kids on Sundays between 10 am and 3 pm.", "cue": "ACTIVE", "a": ["activities"]}, {"s": "Enjoy new music on Mondays, jazz on Thursdays, and classical music on a [BLANK] basis.", "cue": "DAY", "a": ["daily"]}, {"s": "It was [BLANK] here, in 1901, that the first wireless transatlantic signal was received.", "cue": "EXACT", "a": ["exactly"]}, {"s": "The Cabot Tower is one of the key [BLANK] of Signal Hill.", "cue": "BUILD", "a": ["buildings"]}, {"s": "It was constructed in 1897 to [BLANK] the 400th anniversary of the discovery of Newfoundland.", "cue": "SYMBOL", "a": ["symbolise", "symbolize"]}, {"s": "Check the guides' schedules online as they [BLANK] in different aspects of the building's history.", "cue": "SPECIAL", "a": ["specialise", "specialize"]}, {"s": "The cathedral provoked strong opposition early on, but later the numerous [BLANK] calmed down.", "cue": "ARGUE", "a": ["arguments", "arguers"]}, {"s": "It is great to have a walk around the cathedral through the [BLANK] paths in the garden.", "cue": "PEACE", "a": ["peaceful"]}, {"s": "If the weather is [BLANK], the bridge sways from side to side. Despite this, it is always crowded.", "cue": "WIND", "a": ["windy"]}, {"s": "There is a park there with all sorts of entertainment and great boutiques for enthusiastic [BLANK].", "cue": "SHOP", "a": ["shoppers"]}, {"s": "At that time, he also started to do voice-over for TV programmes and [BLANK] got noticed by TV producers.", "cue": "QUICK", "a": ["quickly"]}, {"s": "The range of his roles is truly [BLANK].", "cue": "IMPRESS", "a": ["impressive"]}, {"s": "Bezrukov is a prolific actor, and his fans are waiting for new [BLANK] films and plays starring him.", "cue": "EXCITE", "a": ["exciting"]}, {"s": "The brochure will be [BLANK] to visitors.", "cue": "HELP", "a": ["helpful"]}, {"s": "[BLANK], free guided tours depart from the entrance hall at various times.", "cue": "ALTERNATIVE", "a": ["alternatively"]}, {"s": "Evgeniya Medvedeva is a two-time European and World champion and a two-time Olympic silver [BLANK].", "cue": "MEDAL", "a": ["medalist", "medallist"]}, {"s": "She has many more prizes in important [BLANK] and competitions.", "cue": "CHAMPION", "a": ["championships"]}, {"s": "She spent her most [BLANK] seasons with her coach Eteri Tutberidze.", "cue": "SUCCESS", "a": ["successful"]}, {"s": "Evgenia Medvedeva plans to coach young skaters after [BLANK].", "cue": "RETIRE", "a": ["retirement"]}, {"s": "It is located in the southern part of the island and the [BLANK] of the modern city comes to about 180 thousand people.", "cue": "POPULATE", "a": ["population"]}, {"s": "For instance, tourists are [BLANK] very interested in the Daintree Rainforest, the oldest rainforest in the world.", "cue": "TYPICAL", "a": ["typically"]}, {"s": "An hour's drive north of Cairns, you can even have a [BLANK] one-night stay in tree-house style eco-lodges.", "cue": "COMFORT", "a": ["comfortable"]}, {"s": "There are many ways underwater life can be experienced there, for example, scuba [BLANK].", "cue": "DIVE", "a": ["diving"]}, {"s": "The city enjoys an oceanic climate, which is [BLANK] to the climate in most of Europe.", "cue": "COMPARE", "a": ["comparable"]}, {"s": "He was born in 1880 in Saint Petersburg in a [BLANK] educated family.", "cue": "HIGH", "a": ["highly"]}, {"s": "His father was a professor of law, and his grandfather was a famous [BLANK] and the rector of the university.", "cue": "BOTANY", "a": ["botanist"]}, {"s": "Poetic [BLANK] came naturally to him.", "cue": "INSPIRE", "a": ["inspiration"]}, {"s": "There animals show off their [BLANK] and athleticism.", "cue": "INTELLIGENT", "a": ["intelligence"]}, {"s": "Pavel Yablochkov was a Russian electrical engineer and the [BLANK] of the Yablochkov candle.", "cue": "INVENT", "a": ["inventor"]}, {"s": "The Paris Exposition of 1878 gave Yablochkov a great opportunity to make a spectacular [BLANK] of his candle.", "cue": "DEMONSTRATE", "a": ["demonstration"]}, {"s": "Daniil Medvedev is a Russian tennis player. He is [BLANK] ranked by the ATP as world No 2.", "cue": "CURRENT", "a": ["currently"]}, {"s": "However, when he was 9, his mother saw an [BLANK] for group tennis lessons, and Daniil decided to try them.", "cue": "ADVERTISE", "a": ["advertisement"]}, {"s": "His playstyle incorporates strong returns with as few mistakes as possible and making games [BLANK].", "cue": "PREDICTABLE", "a": ["unpredictable"]}, {"s": "This huge park was designed as a leisure space for all New Yorkers, [BLANK] of color or class.", "cue": "REGARD", "a": ["regardless"]}, {"s": "It is also a very popular place for numerous [BLANK].", "cue": "JOG", "a": ["joggers"]}, {"s": "Even in winter there is something to do there, like cross-country [BLANK].", "cue": "SKI", "a": ["skiing"]}, {"s": "His work suffered [BLANK] and he spent the last years of his life in poverty.", "cue": "DRAMATIC", "a": ["dramatically"]}, {"s": "What makes the Altai Mountains even more [BLANK] is that they are not easy to get to.", "cue": "ATTRACT", "a": ["attractive"]}, {"s": "Among such sports the top one is rock [BLANK].", "cue": "CLIMB", "a": ["climbing"]}, {"s": "The event starts on January 5 at night. In the [BLANK] you can still see the huge ice sculptures.", "cue": "DARK", "a": ["darkness"]}, {"s": "To begin with, driving up the east coast of Tasmania is one of the most [BLANK] things you can do there.", "cue": "MEMORY", "a": ["memorable"]}, {"s": "One more opportunity is to camp out at [BLANK] parks and do other cool activities.", "cue": "NATION", "a": ["national"]}, {"s": "Some people wear their personality [BLANK] on their sleeves, while others try to hide it.", "cue": "OPEN", "a": ["openly"]}, {"s": "Nowadays a lot has changed: you can still judge a person by their [BLANK].", "cue": "APPEAR", "a": ["appearance"]}, {"s": "But now people use their outfits as a form of self-[BLANK].", "cue": "EXPRESS", "a": ["expression"]}, {"s": "[BLANK] clothes can mean that the person doesn't mind being different or simply enjoys attention.", "cue": "CONVENTIONAL", "a": ["unconventional"]}, {"s": "The person doesn't mind being [BLANK] or simply enjoys attention.", "cue": "DIFFER", "a": ["different"]}, {"s": "These may be seen as strong, loyal, upright or stubborn, [BLANK], cruel and mean.", "cue": "FAIR", "a": ["unfair"]}, {"s": "Britannia is a female personification of Britain. She is [BLANK] depicted on coins holding a trident.", "cue": "MAIN", "a": ["mainly"]}, {"s": "She represents Britain as a [BLANK] maritime nation.", "cue": "VICTORY", "a": ["victorious"]}, {"s": "Her name is familiar from the [BLANK] song Rule Britannia, composed in 1740.", "cue": "PATRIOT", "a": ["patriotic"]}, {"s": "Pythons and bats are among the longest [BLANK] at over 18 hours a day.", "cue": "SLEEP", "a": ["sleepers"]}, {"s": "Some people have [BLANK] in getting enough sleep and this may lead to serious health problems.", "cue": "DIFFICULT", "a": ["difficulty"]}, {"s": "Being involved with the [BLANK] world is also, at times, really good fun.", "cue": "COMMERCE", "a": ["commercial"]}, {"s": "Many new businesses have a rather [BLANK] time trying to build up customers and make profits.", "cue": "ANXIETY", "a": ["anxious"]}, {"s": "The procedure is to dial the emergency number, to tell the [BLANK] which service is needed.", "cue": "OPERATE", "a": ["operator"]}, {"s": "Where a specialized service is required, the call is often made to a branch of a voluntary [BLANK] or charity.", "cue": "ORGANIZE", "a": ["organisation", "organization"]}, {"s": "Such bodies include Alcoholics Anonymous, the Society for the prevention of [BLANK] to children, etc.", "cue": "CRUEL", "a": ["cruelty"]}, {"s": "Soon it started to produce adverse [BLANK] impacts.", "cue": "ENVIRONMENT", "a": ["environmental"]}, {"s": "In 1975, a [BLANK] of 104 square kilometres of land beyond the park's boundary was chosen as a resort site.", "cue": "RESERVE", "a": ["reserve"]}, {"s": "A year or two later, the [BLANK] of a tourist facility and an associated airport, known as Yulara, started.", "cue": "DEVELOP", "a": ["development"]}, {"s": "You will have constant readings on the security of the area and the neighbouring [BLANK].", "cue": "LOCATE", "a": ["locations"]}, {"s": "After a long dormant period, Arenal erupted [BLANK] in 1968, covering a vast area in lava.", "cue": "VIOLENT", "a": ["violently"]}, {"s": "Several minor [BLANK] followed. Since that time Arenal Volcano has been a popular tourist attraction.", "cue": "ERUPT", "a": ["eruptions"]}, {"s": "The volcano is in a beautiful national park which is a perfect place for both amateur and professional [BLANK].", "cue": "HIKE", "a": ["hikers"]}, {"s": "To begin with, candles create a cozy atmosphere. It is so nice to burn a candle when it is raining [BLANK] outdoors.", "cue": "HEAVY", "a": ["heavily"]}, {"s": "It gives soft light which is especially good for people after a [BLANK] day at school or at work.", "cue": "STRESS", "a": ["stressful"]}, {"s": "Moreover, we burn candles when we have an important [BLANK] like a birthday or on seasonal holidays.", "cue": "CELEBRATE", "a": ["celebration"]}, {"s": "You will pass through a number of African countries and admire the [BLANK] of their landscapes.", "cue": "DIVERSE", "a": ["diversity"]}, {"s": "You will see wildlife national parks, historical battle fields and [BLANK] cities.", "cue": "FASCINATE", "a": ["fascinating"]}, {"s": "Onboard, passengers can use facilities like a dining car, luxury sleeping cabins and themed [BLANK].", "cue": "ENTERTAIN", "a": ["entertainments", "entertainment"]}, {"s": "With its [BLANK] service, Rovos Rail is truly one of the greatest train journeys in the world.", "cue": "EXCEPTION", "a": ["exceptional"]}, {"s": "It is [BLANK] a good hobby for you if you want to start thinking in a different way.", "cue": "DEFINITE", "a": ["definitely"]}, {"s": "Sketching develops your [BLANK].", "cue": "CREATE", "a": ["creativity"]}, {"s": "To begin with, you may become interested in a career of an [BLANK].", "cue": "ILLUSTRATE", "a": ["illustrator"]}, {"s": "Finally, while sketching you learn to notice your feelings and thus improve your [BLANK] skills.", "cue": "COMMUNICATE", "a": ["communication"]}, {"s": "Thus, they feature on the bucket lists of many [BLANK].", "cue": "ADVENTURE", "a": ["adventurers"]}, {"s": "You can go on day trips to the more remote [BLANK] islands where no one lives.", "cue": "INHABITED", "a": ["uninhabited"]}, {"s": "Tourism is very [BLANK] controlled to protect the fragile environment.", "cue": "CAREFUL", "a": ["carefully"]}, {"s": "The [BLANK] explosion of urbanization that accompanied the Industrial Revolution saw the figure rise.", "cue": "MASS", "a": ["massive"]}, {"s": "The Industrial Revolution provided a new form of [BLANK] in the shape of factories and workshops.", "cue": "EMPLOY", "a": ["employment"]}, {"s": "However, the [BLANK] of people - even in industrialized nations - still lived in the country.", "cue": "MAJOR", "a": ["majority"]}, {"s": "The author of the puzzle was Arthur Wynne, a [BLANK] born in Liverpool, England.", "cue": "JOURNAL", "a": ["journalist"]}, {"s": "In 1850 Sechenov entered Moscow Medical University with a full [BLANK] of the goals of his life.", "cue": "AWARE", "a": ["awareness"]}, {"s": "Sechenov was a [BLANK] student, which enabled him to graduate among top students.", "cue": "WILL", "a": ["willing"]}, {"s": "He mastered biology, anatomy, surgery and physiology to [BLANK].", "cue": "PERFECT", "a": ["perfection"]}, {"s": "Publishing houses [BLANK] his scientific works every year.", "cue": "PRINT", "a": ["reprint", "print"]}, {"s": "A more recent tradition is the [BLANK] at the stroke of midnight of Robert Burns' poem Auld Lang Syne.", "cue": "SING", "a": ["singing"]}, {"s": "If you're [BLANK] to use photographs of your own, you can get free stock photos from different sites.", "cue": "ABLE", "a": ["unable"]}, {"s": "Bloggers think about their content without thinking about their potential [BLANK].", "cue": "READ", "a": ["readers"]}, {"s": "It means that there is no need for [BLANK] to physically visit the library to access materials.", "cue": "USE", "a": ["users"]}, {"s": "Even though job [BLANK] are changing fast, public libraries make it possible to upskill the workforce cheaply.", "cue": "REQUIRE", "a": ["requirements"]}, {"s": "Some experts think instant tea can be [BLANK] and people shouldn't drink it too often.", "cue": "HEALTH", "a": ["unhealthy"]}, {"s": "It is different from ordinary tea because to make it you [BLANK] need to dissolve the tea powder in water.", "cue": "SIMPLE", "a": ["simply"]}, {"s": "Libraries encourage students to become more [BLANK] readers and explore literature outside the curriculum.", "cue": "ACT", "a": ["active"]}, {"s": "Many desert birds have sandy-brown feathers to blend with their [BLANK]. This helps them hide from enemies.", "cue": "SURROUND", "a": ["surroundings"]}, {"s": "Public libraries provide access to information about [BLANK] planning, market research and finance.", "cue": "BUSY", "a": ["business"]}, {"s": "There are nearly fifty cats living in the former winter [BLANK] of Russian tsars.", "cue": "RESIDE", "a": ["residence"]}, {"s": "Prior [BLANK] will probably have to be asked to bring external books into the library.", "cue": "PERMIT", "a": ["permission"]}, {"s": "It's a perfect moment to inspire your friends, family, and [BLANK] with a heartfelt message.", "cue": "ACQUAINT", "a": ["acquaintances"]}, {"s": "While they share the same colour, their [BLANK] can vary widely depending on breed and environment.", "cue": "PERSON", "a": ["personalities", "personality"]}, {"s": "One of the standout traits of orange cats is their strong [BLANK] to their owners.", "cue": "ATTACH", "a": ["attachment"]}, {"s": "Send them wishes for a [BLANK] and prosperous year ahead with beautiful New Year cards.", "cue": "JOY", "a": ["joyful"]}, {"s": "The emperor wanted to [BLANK] Russian folk-dance traditions with ballet.", "cue": "PLACE", "a": ["replace"]}, {"s": "No one wanted such a giant dog, since it will feel [BLANK] in an ordinary apartment.", "cue": "COMFORT", "a": ["uncomfortable"]}, {"s": "“The Motherland Calls!” is one of the most [BLANK] war monuments.", "cue": "RECOGNISE", "a": ["recognisable", "recognizable"]}, {"s": "They are [BLANK] and curious but also tend to be affectionate and easygoing.", "cue": "PLAY", "a": ["playful"]}, {"s": "They have to protect the [BLANK] masterpieces kept in the museum from mice and rats.", "cue": "PRICE", "a": ["priceless"]}, {"s": "Therefore, peoples' need for libraries is [BLANK] to change any time soon.", "cue": "LIKELY", "a": ["unlikely"]}, {"s": "This [BLANK] can make them seem a little mischievous, as they may get into things they're not supposed to.", "cue": "CURIOUS", "a": ["curiosity"]}, {"s": "Let us learn some facts about the [BLANK] history of Russian ballet.", "cue": "CREDIBLE", "a": ["incredible"]}, {"s": "The first visitor of the New Year should be a tall, dark and handsome [BLANK] bearing a gift of coal.", "cue": "STRANGE", "a": ["stranger"]}, {"s": "Your season's greeting will help them start the year in a [BLANK] special way.", "cue": "TRUE", "a": ["truly"]}, {"s": "Both Russian people and [BLANK] love coming to Moscow at the end of December.", "cue": "FOREIGN", "a": ["foreigners"]}, {"s": "This is a great chance to try [BLANK] wintertime foods like bagels, jam, and hot tea.", "cue": "TRADITION", "a": ["traditional"]}, {"s": "They are especially [BLANK] if eaten outdoors after skating on a beautifully decorated ice rink.", "cue": "TASTE", "a": ["tasty"]}, {"s": "[BLANK], students of Moscow State University can use the university library too.", "cue": "NATURAL", "a": ["naturally"]}]}], "mc": [{"id": "linkers", "title": "Соединительные слова", "type": "mc", "theory": "\n<p>Слова‑связки (linkers) показывают логику между предложениями. Смотрите на смысл соседних фраз.</p>\n<ul>\n<li><b>Although</b> — «хотя» (уступка), внутри/в начале сложного предложения.</li>\n<li><b>However / Nevertheless</b> — «однако / тем не менее» (контраст), обычно с запятой.</li>\n<li><b>Moreover</b> — «более того» (добавление).</li>\n<li><b>Therefore</b> — «поэтому» (следствие).</li>\n<li><b>Obviously</b> — «очевидно» (оценка).</li>\n</ul>\n<p>Устойчивые: <i>on the other hand</i> (с другой стороны), <i>in fact</i> (на самом деле), <i>just in case</i> (на всякий случай).</p>\n", "items": [{"s": "[BLANK] Dotty had been writing for a long time, only her teacher Miss Simms was allowed to read her novels.", "opts": ["Moreover", "Although", "However", "Therefore"], "ci": 1}, {"s": "He was at the same university. [BLANK], he was taking the same course.", "opts": ["However", "Although", "Otherwise", "Moreover"], "ci": 3}, {"s": "His mother explained that it had been her father's favourite spot at Norwood, and [BLANK] hers.", "opts": ["however", "moreover", "although", "therefore"], "ci": 3}, {"s": "They could see the entire city, lit up with tiny lights. [BLANK], it was one of the best views of Chicago!", "opts": ["Hopefully", "Obviously", "Essentially", "Absolutely"], "ci": 1}, {"s": "Ted, on the other [BLANK], was a survivor, and inherited enough ambition for both of them.", "opts": ["side", "part", "hand", "place"], "ci": 2}, {"s": "In [BLANK], he tried several times with no success.", "opts": ["time", "fact", "place", "point"], "ci": 1}, {"s": "There are birds and lizards and fish here. [BLANK], something in my gut tells me that it's even better over there.", "opts": ["Although", "Nevertheless", "Moreover", "Otherwise"], "ci": 1}, {"s": "It's important that you have it just in [BLANK] the woman who phoned you contacts you again.", "opts": ["time", "case", "event", "fact"], "ci": 1}]}, {"id": "prep", "title": "Предлоги", "type": "mc", "theory": "\n<p>Предлоги проверяются в устойчивых сочетаниях. Их лучше запоминать блоками.</p>\n<ul>\n<li><b>прилагательное + предлог:</b> <i>proud of, good at, surprised at, not at all</i>.</li>\n<li><b>глагол + предлог:</b> <i>take care of, dream of, depend on, wait for, look forward to</i>.</li>\n<li><b>фразовые глаголы:</b> <i>look up (поднять взгляд), turn down (отклонить), find out, work out, get out of, get in touch, came into contact</i>.</li>\n<li><b>устойчивые:</b> <i>on vacation, instead of</i>.</li>\n</ul>\n<p>Подсказка: сначала определите «хозяина» предлога (proud → of, depend → on) и держите в голове частотные пары.</p>\n", "items": [{"s": "I'm so proud [BLANK] you.", "opts": ["at", "by", "to", "of"], "ci": 3}, {"s": "He has been helping his father to take care [BLANK] their sheep since he was nine.", "opts": ["for", "about", "of", "after"], "ci": 2}, {"s": "She wasn't looking [BLANK] to it, no matter how successful his shows were.", "opts": ["forward", "away", "before", "after"], "ci": 0}, {"s": "But have you ever dreamed [BLANK] sleeping in this iconic structure?", "opts": ["at", "over", "of", "for"], "ci": 2}, {"s": "Peter looked [BLANK] from his notes and saw the back of his head.", "opts": ["down", "up", "beside", "across"], "ci": 1}, {"s": "You mustn't turn [BLANK] this offer.", "opts": ["off", "down", "out", "over"], "ci": 1}, {"s": "I'm not [BLANK] all surprised that the magazine wants to publish you.", "opts": ["on", "in", "at", "by"], "ci": 2}, {"s": "Is it better to say you're sorry when somebody is waiting [BLANK] your apology?", "opts": ["out", "up", "for", "to"], "ci": 2}, {"s": "She found [BLANK] that at 455 feet, they were at the height of the Great Pyramid of Giza.", "opts": ["about", "over", "down", "out"], "ci": 3}, {"s": "Ted worked [BLANK] the full significance of coming second in life's first race.", "opts": ["down", "out", "up", "over"], "ci": 1}, {"s": "Only a few years passed before those who came [BLANK] contact with the brothers assumed Ted was the heir.", "opts": ["into", "for", "from", "to"], "ci": 0}, {"s": "They were [BLANK] vacation, but Barbara was bored out of her mind.", "opts": ["to", "on", "in", "at"], "ci": 1}, {"s": "During his marriage he had been the morning chef, but he had got [BLANK] of the habit when his family left.", "opts": ["over", "out", "down", "up"], "ci": 1}, {"s": "I think you may take my woollen coat [BLANK] of Anna's.", "opts": ["instead", "besides", "against", "outside"], "ci": 0}, {"s": "That's why he finally got [BLANK] touch with me.", "opts": ["on", "at", "by", "in"], "ci": 3}, {"s": "Mary thought, as she opened the door and turned [BLANK] the light in her apartment.", "opts": ["in", "of", "off", "on"], "ci": 3}, {"s": "That means your success depends greatly [BLANK] interpersonal skills and emotional intelligence.", "opts": ["in", "from", "on", "for"], "ci": 2}, {"s": "She was very obedient and never made noise but she was not very good [BLANK] studies.", "opts": ["in", "for", "on", "at"], "ci": 3}]}, {"id": "vocab", "title": "Лексика (часто встречается)", "type": "mc", "theory": "\n<p>Лексика на сочетаемость: подходит по смыслу <b>и</b> по устойчивому сочетанию.</p>\n<ul>\n<li><b>Достичь:</b> <i>reach</i> the top (место), <i>achieve</i> goals (цель), <i>arrive at</i> (прибыть).</li>\n<li><b>do / make:</b> <i>do a favour, do somebody good, do the talking</i>; <i>make sure, make somebody feel</i>.</li>\n<li><b>Глаголы речи/мнения:</b> <i>announce, suggest, offer to do, propose, confirm, consider to be</i>.</li>\n<li><b>Существительные‑синонимы:</b> <i>accident</i> (ДТП) ≠ <i>occasion</i> (повод/событие); <i>trip / voyage / tour / journey</i>; <i>mood</i> (in no mood); <i>number</i> of photos.</li>\n<li><b>Наречия:</b> <i>hardly</i> (едва), <i>really, no matter how, according to</i>.</li>\n</ul>\n<p>Метод: подставьте каждый вариант и проверьте — звучит ли это как «живая» английская фраза.</p>\n", "items": [{"s": "I'm so pleased you finally [BLANK] to find the courage to show your work to someone.", "opts": ["managed", "succeeded", "achieved", "maintained"], "ci": 0}, {"s": "Then, they finally [BLANK] the top.", "opts": ["reached", "arrived", "achieved", "emerged"], "ci": 0}, {"s": "They [BLANK] at the Russell House looking forward to a life of domestic tranquility.", "opts": ["achieved", "reached", "completed", "arrived"], "ci": 3}, {"s": "The early bird catches the worm, and [BLANK] to the radio, the weather will be fine.", "opts": ["concerning", "regarding", "including", "according"], "ci": 3}, {"s": "Belinda never pried, but she hoped it was [BLANK] a special friend.", "opts": ["merely", "hardly", "rarely", "really"], "ci": 3}, {"s": "I've had two ladies almost come to fight over a dress. I could [BLANK] calm them down.", "opts": ["sharply", "hardly", "roughly", "nearly"], "ci": 1}, {"s": "She had [BLANK] him up on Winton lore, and most of it had been about his grandfather.", "opts": ["raised", "grown", "brought", "risen"], "ci": 2}, {"s": "Just as his mother hoped, when Henry [BLANK] up, he decided to be a writer.", "opts": ["grew", "got", "came", "rose"], "ci": 0}, {"s": "Finally, her dream to post this photo [BLANK] true.", "opts": ["came", "got", "went", "held"], "ci": 0}, {"s": "Several other books also describe the time when he [BLANK] to live all by himself.", "opts": ["kept", "made", "held", "used"], "ci": 3}, {"s": "He [BLANK] you feel, when you read his books, that it is fine to walk around the fields.", "opts": ["turns", "makes", "gives", "takes"], "ci": 1}, {"s": "The lift was full of people who had to adjust themselves to [BLANK] the two extra passengers in.", "opts": ["afford", "allow", "access", "attend"], "ci": 1}, {"s": "However, all this - the distant trail, no sun, the great cold - had no [BLANK] on the man.", "opts": ["mark", "effect", "change", "result"], "ci": 1}, {"s": "It was not because he was long [BLANK] with it.", "opts": ["certain", "general", "common", "familiar"], "ci": 3}, {"s": "No [BLANK] how tired or busy he was, he wrote page after page, sitting in the woods.", "opts": ["chance", "wonder", "problem", "matter"], "ci": 3}, {"s": "His sense of humour never [BLANK] him.", "opts": ["ruined", "failed", "turned", "spoiled"], "ci": 1}, {"s": "If this is what people meant by climate change, she thought, she was not [BLANK] with it.", "opts": ["affected", "satisfied", "interested", "convinced"], "ci": 1}, {"s": "She thought it would [BLANK] Ronda good if it was.", "opts": ["do", "make", "keep", "hold"], "ci": 0}, {"s": "After a brief discussion about a recent art exhibition, with Mary [BLANK] most of the talking, they fell silent.", "opts": ["making", "doing", "causing", "having"], "ci": 1}, {"s": "You'll be [BLANK] me a favour taking it out of the way.", "opts": ["making", "getting", "doing", "giving"], "ci": 2}, {"s": "The landing was frightening, but she was so happy to be meeting Max that she didn't care how bad the [BLANK] was.", "opts": ["voyage", "road", "trip", "tour"], "ci": 2}, {"s": "A lot of people were attracted by the [BLANK] to sleep in the apartment.", "opts": ["probability", "ability", "availability", "opportunity"], "ci": 3}, {"s": "To determine who got this chance, Viva [BLANK] a contest asking entrants to describe their night in the tower.", "opts": ["held", "kept", "took", "gave"], "ci": 0}, {"s": "Traditional Polynesian navigation means finding your way without any of the tools modern navigators [BLANK] for granted.", "opts": ["make", "keep", "take", "hold"], "ci": 2}, {"s": "Zara tried to get in the [BLANK] but in vain.", "opts": ["manner", "state", "tone", "mood"], "ci": 3}, {"s": "She smiled when she saw him but was in no [BLANK] to start a conversation.", "opts": ["mood", "temper", "humour", "spirit"], "ci": 0}, {"s": "Only her teacher Miss Simms was allowed to read her novels. The teacher [BLANK] great success for her books.", "opts": ["admitted", "confirmed", "promised", "agreed"], "ci": 2}, {"s": "Peter's worst fears were [BLANK].", "opts": ["convinced", "ensured", "approved", "confirmed"], "ci": 3}, {"s": "For the past year she had been living her childhood dream, [BLANK] lectures.", "opts": ["approving", "attending", "participating", "visiting"], "ci": 1}, {"s": "He said that there was a terrible car [BLANK] sometime last night.", "opts": ["incident", "accident", "occasion", "event"], "ci": 1}, {"s": "An [BLANK] he had no intention of missing: his mother's seventieth birthday party.", "opts": ["incident", "accident", "occasion", "event"], "ci": 2}, {"s": "There were even [BLANK] when his mother found Oliver asleep on the floor.", "opts": ["circumstances", "affairs", "accidents", "occasions"], "ci": 3}, {"s": "My domestic problem is small, she thought, as she [BLANK] her street and turned west.", "opts": ["arrived", "completed", "reached", "achieved"], "ci": 2}, {"s": "Millie was her best friend and she was in [BLANK].", "opts": ["trouble", "fault", "problem", "failure"], "ci": 0}, {"s": "It's important that you have it just in [BLANK] the woman who phoned you contacts you again.", "opts": ["time", "case", "event", "fact"], "ci": 1}, {"s": "It's a part of how we navigate social situations and then make decisions to [BLANK] goals.", "opts": ["complete", "master", "manage", "achieve"], "ci": 3}, {"s": "My elder daughter [BLANK] after me. She had black hair, green eyes and a large forehead.", "opts": ["took", "looked", "seemed", "felt"], "ci": 0}, {"s": "First, there seemed to be no good [BLANK] to the problem.", "opts": ["decision", "permission", "exception", "solution"], "ci": 3}, {"s": "My two sons are obsessed with lights and the tower, so I'd spend the night [BLANK] their excitement!", "opts": ["amusing", "preferring", "enjoying", "pleasing"], "ci": 2}, {"s": "I am for simple living, and I [BLANK] being alone! he would declare in his books.", "opts": ["amuse", "please", "enjoy", "satisfy"], "ci": 2}, {"s": "They hadn't seen each other in five weeks and had been [BLANK] each other.", "opts": ["missing", "failing", "lacking", "losing"], "ci": 0}, {"s": "It was a programme he had no intention of [BLANK].", "opts": ["missing", "failing", "lacking", "flopping"], "ci": 0}, {"s": "The list [BLANK] of 20 thick books.", "opts": ["consisted", "included", "contained", "involved"], "ci": 0}, {"s": "He walked in without [BLANK] for a response.", "opts": ["requiring", "demanding", "expecting", "waiting"], "ci": 3}, {"s": "But meantime [BLANK] sure you ring them first thing in the morning.", "opts": ["gain", "make", "keep", "take"], "ci": 1}, {"s": "He [BLANK] on the radio and tuned in to Ask Dr Linda.", "opts": ["fitted", "fixed", "turned", "started"], "ci": 2}, {"s": "They took an overwhelming [BLANK] of photographs at The Bean, much to Lily's satisfaction.", "opts": ["quantity", "capacity", "volume", "number"], "ci": 3}, {"s": "She was very [BLANK] about meeting the world champion, the person she had idolized in her childhood.", "opts": ["enthusiastic", "abandoned", "controversial", "sympathetic"], "ci": 0}, {"s": "The second flight was bumpy, but she was so happy to be meeting Max that she didn't care how bad the [BLANK] was.", "opts": ["voyage", "road", "trip", "tour"], "ci": 2}, {"s": "The [BLANK] agent had prepared a list of cruise ships with empty first-class space.", "opts": ["tour", "travel", "trip", "voyage"], "ci": 1}, {"s": "It made her think about Ben, and hope his book [BLANK] was going as well in France.", "opts": ["trip", "travel", "tour", "journey"], "ci": 2}, {"s": "Where are you? I hesitated. Um, just on the side of the [BLANK].", "opts": ["way", "road", "path", "track"], "ci": 1}, {"s": "The professor called her and asked if she'd be interested, and Julie wanted the [BLANK].", "opts": ["job", "career", "profession", "occupation"], "ci": 0}, {"s": "Michael paid [BLANK] to every little animal and plant around him.", "opts": ["affection", "connection", "attention", "relation"], "ci": 2}, {"s": "Last week, our coach Mr Brown [BLANK] we were going on a hike through a forest in a state park.", "opts": ["promoted", "announced", "extended", "presented"], "ci": 1}, {"s": "Zara didn't [BLANK] trying to make conversation with him.", "opts": ["concern", "worry", "bother", "trouble"], "ci": 2}, {"s": "It's [BLANK] to be an extraordinary picture for many places in Africa.", "opts": ["confessed", "convinced", "considered", "concerned"], "ci": 2}, {"s": "He praised her work and [BLANK] to publish her stories in his magazine.", "opts": ["suggested", "provided", "proposed", "offered"], "ci": 3}, {"s": "His athletic build belied his age, and [BLANK] that he must spend almost as many hours in the gym as in the library.", "opts": ["offered", "proposed", "assumed", "suggested"], "ci": 3}]}, {"id": "say", "title": "Говорить: say / tell / speak / talk", "type": "mc", "theory": "\n<p>Четыре глагола «говорить»:</p>\n<ul>\n<li><b>say</b> — что сказано, <b>без</b> адресата в дополнении: <i>he said (that)… ; to say the truth</i>.</li>\n<li><b>tell</b> — кому‑то / информацию: <i>tell <u>somebody</u>, tell the truth, tell the difference</i>.</li>\n<li><b>speak</b> — о процессе/языке, формально: <i>speak about a system, speak English</i>.</li>\n<li><b>talk</b> — беседовать, неформально: <i>talk to a neighbour</i>.</li>\n</ul>\n<p>Ключ: есть адресат сразу после глагола (<i>… me, … her mother</i>) → <b>tell</b>. Просто «сказал, что…» → <b>said</b>.</p>\n", "items": [{"s": "Didn't I always [BLANK] you it was good enough for publication?", "opts": ["speak", "talk", "tell", "say"], "ci": 2}, {"s": "Nick [BLANK] they had been college roommates.", "opts": ["spoke", "said", "told", "talked"], "ci": 1}, {"s": "I love lions, Stephen [BLANK] the journalist.", "opts": ["said", "told", "spoke", "talked"], "ci": 1}, {"s": "Ronda [BLANK] her mother she was leaving and meeting a friend.", "opts": ["said", "told", "talked", "spoke"], "ci": 1}, {"s": "He continued to stare before the student turned and began [BLANK] to his neighbour.", "opts": ["talking", "telling", "looking", "saying"], "ci": 0}, {"s": "When Michael was 13, he was invited to [BLANK] about his unique system at an international conference.", "opts": ["chat", "say", "present", "speak"], "ci": 3}, {"s": "To [BLANK] the truth, I've never ventured that far away on my own before.", "opts": ["speak", "say", "tell", "talk"], "ci": 2}, {"s": "Everybody [BLANK] it made spectacular photographs.", "opts": ["spoke", "told", "said", "talked"], "ci": 2}, {"s": "He wrote a book called The Wood which [BLANK] all about the days he lived in his hut.", "opts": ["says", "talks", "tells", "speaks"], "ci": 2}, {"s": "It is not hard at all to [BLANK] the difference between a good and a bad boss.", "opts": ["talk", "speak", "say", "tell"], "ci": 3}]}, {"id": "look", "title": "Смотреть: look / see / watch / stare", "type": "mc", "theory": "\n<p>Глаголы «смотреть/видеть»:</p>\n<ul>\n<li><b>see</b> — видеть (непроизвольно), результат: <i>I've never seen…, as far as the eye could see</i>.</li>\n<li><b>look (at/for)</b> — намеренно направить взгляд; <i>look</i> + прил. = «выглядеть»: <i>you look serious; look him in the eye</i>.</li>\n<li><b>watch</b> — наблюдать за движением/действием: <i>watch the game</i>.</li>\n<li><b>glance</b> — мельком; <b>stare</b> — пристально/долго: <i>staring up at the painting</i>.</li>\n</ul>\n<p>Подсказки‑предлоги: <i>look <u>for</u></i> (искать), <i>look <u>at</u></i> (смотреть на). «Выглядеть каким‑то» — всегда <b>look</b>.</p>\n", "items": [{"s": "The apartment was furnished with a big screen television for [BLANK] the game.", "opts": ["staring", "watching", "seeing", "looking"], "ci": 1}, {"s": "The best way to spot the navigator on a voyaging canoe is to [BLANK] for the person with red eyes.", "opts": ["watch", "look", "glance", "see"], "ci": 1}, {"s": "At one moment, Maggie couldn't help thinking that Mary King [BLANK] perfect in this amazing room tonight.", "opts": ["looked", "watched", "saw", "glanced"], "ci": 0}, {"s": "I've never [BLANK] such a queue!", "opts": ["glanced", "watched", "seen", "looked"], "ci": 2}, {"s": "She'd have you go and [BLANK] him in the eye and say:", "opts": ["watch", "glance", "see", "look"], "ci": 3}, {"s": "The trees were far more vivid in their shades than the ones he had [BLANK] in the city.", "opts": ["viewed", "seen", "watched", "looked"], "ci": 1}, {"s": "Jason stood in the library at Norwood House, [BLANK] up at the painting above the fireplace.", "opts": ["seeing", "watching", "blinking", "staring"], "ci": 3}, {"s": "Emerald Lake stretched as far as the eye could [BLANK].", "opts": ["glance", "look", "watch", "see"], "ci": 3}, {"s": "What's this all about, Lincoln? You [BLANK] rather serious.", "opts": ["watch", "see", "look", "glance"], "ci": 2}]}, {"id": "wa", "title": "Глаголы на A", "type": "mc", "theory": "\n<p>Похожие глаголы на одну букву — выбирайте по смыслу и сочетаемости.</p>\n<ul>\n<li><b>A:</b> <i>allow</i> sb to do (разрешать), <i>agree</i> to do (соглашаться), <i>admit</i> that (признавать), <i>approve of</i> (одобрять), <i>pay attention</i>.</li>\n<li><b>D:</b> <i>develop</i> (создавать/разрабатывать) ≠ <i>departure</i> (уход/отъезд).</li>\n<li><b>I:</b> <i>inspire</i> sb to do / inspired by (вдохновлять), <i>install</i> (устанавливать).</li>\n<li><b>S:</b> <i>suggest</i> that (предлагать идею), <i>be supposed to</i> (предполагается, что).</li>\n<li><b>P:</b> <i>predict</i> (предсказывать), <i>prevent</i> (предотвращать), <i>provide</i> (обеспечивать), <i>pretend</i> to (притворяться), <i>permission</i>.</li>\n<li><b>re-:</b> <i>remind sb of/that</i> (напоминать) ≠ <i>remember</i> (помнить); <i>realise</i> (осознать), <i>recognise</i> (узнать), <i>rely on</i>, <i>require</i>, <i>recite</i>, <i>resemblance</i>, <i>regret</i>.</li>\n</ul>\n<p>Частая ловушка: <b>remind</b> (напоминать кому‑то) vs <b>remember</b> (самому помнить). И <b>suggest</b> не употребляется с инфинитивом: <i>suggest that sb (should) do</i>.</p>\n", "items": [{"s": "She says I'm not [BLANK] to wear this one now.", "opts": ["agreed", "accepted", "afforded", "allowed"], "ci": 3}, {"s": "Navigators must pay close [BLANK] to characteristic patterns of winds, currents, and weather.", "opts": ["attraction", "application", "addition", "attention"], "ci": 3}, {"s": "But she wanted to see him, and [BLANK] to go.", "opts": ["approved", "agreed", "admired", "admitted"], "ci": 1}, {"s": "It was the one night of the year when all the Wilsons' friends [BLANK] to dress up.", "opts": ["accepted", "agreed", "assumed", "achieved"], "ci": 1}, {"s": "Paul couldn't [BLANK] of their dismissal.", "opts": ["accept", "approve", "appreciate", "admire"], "ci": 1}, {"s": "She would describe how the skills of the game of chess had [BLANK] her to come to that conference.", "opts": ["approved", "allowed", "admitted", "afforded"], "ci": 1}, {"s": "It was not often that Ned would [BLANK] that he was tired.", "opts": ["accept", "admit", "allow", "adopt"], "ci": 1}]}, {"id": "wd", "title": "Глаголы на D", "type": "mc", "theory": "\n<p>Похожие глаголы на одну букву — выбирайте по смыслу и сочетаемости.</p>\n<ul>\n<li><b>A:</b> <i>allow</i> sb to do (разрешать), <i>agree</i> to do (соглашаться), <i>admit</i> that (признавать), <i>approve of</i> (одобрять), <i>pay attention</i>.</li>\n<li><b>D:</b> <i>develop</i> (создавать/разрабатывать) ≠ <i>departure</i> (уход/отъезд).</li>\n<li><b>I:</b> <i>inspire</i> sb to do / inspired by (вдохновлять), <i>install</i> (устанавливать).</li>\n<li><b>S:</b> <i>suggest</i> that (предлагать идею), <i>be supposed to</i> (предполагается, что).</li>\n<li><b>P:</b> <i>predict</i> (предсказывать), <i>prevent</i> (предотвращать), <i>provide</i> (обеспечивать), <i>pretend</i> to (притворяться), <i>permission</i>.</li>\n<li><b>re-:</b> <i>remind sb of/that</i> (напоминать) ≠ <i>remember</i> (помнить); <i>realise</i> (осознать), <i>recognise</i> (узнать), <i>rely on</i>, <i>require</i>, <i>recite</i>, <i>resemblance</i>, <i>regret</i>.</li>\n</ul>\n<p>Частая ловушка: <b>remind</b> (напоминать кому‑то) vs <b>remember</b> (самому помнить). И <b>suggest</b> не употребляется с инфинитивом: <i>suggest that sb (should) do</i>.</p>\n", "items": [{"s": "Then Stephen [BLANK] a system of flashing LED light bulbs on poles around the perimeter of the pasture.", "opts": ["deceived", "developed", "defended", "demanded"], "ci": 1}, {"s": "This week we'll see the [BLANK] of Jim Cooper and John Turner, two good men. It was terrible news.", "opts": ["determination", "demonstration", "departure", "destruction"], "ci": 2}]}, {"id": "wi", "title": "Глаголы на I", "type": "mc", "theory": "\n<p>Похожие глаголы на одну букву — выбирайте по смыслу и сочетаемости.</p>\n<ul>\n<li><b>A:</b> <i>allow</i> sb to do (разрешать), <i>agree</i> to do (соглашаться), <i>admit</i> that (признавать), <i>approve of</i> (одобрять), <i>pay attention</i>.</li>\n<li><b>D:</b> <i>develop</i> (создавать/разрабатывать) ≠ <i>departure</i> (уход/отъезд).</li>\n<li><b>I:</b> <i>inspire</i> sb to do / inspired by (вдохновлять), <i>install</i> (устанавливать).</li>\n<li><b>S:</b> <i>suggest</i> that (предлагать идею), <i>be supposed to</i> (предполагается, что).</li>\n<li><b>P:</b> <i>predict</i> (предсказывать), <i>prevent</i> (предотвращать), <i>provide</i> (обеспечивать), <i>pretend</i> to (притворяться), <i>permission</i>.</li>\n<li><b>re-:</b> <i>remind sb of/that</i> (напоминать) ≠ <i>remember</i> (помнить); <i>realise</i> (осознать), <i>recognise</i> (узнать), <i>rely on</i>, <i>require</i>, <i>recite</i>, <i>resemblance</i>, <i>regret</i>.</li>\n</ul>\n<p>Частая ловушка: <b>remind</b> (напоминать кому‑то) vs <b>remember</b> (самому помнить). И <b>suggest</b> не употребляется с инфинитивом: <i>suggest that sb (should) do</i>.</p>\n", "items": [{"s": "Dotty promised her that she would and went to bed [BLANK] by this surprise.", "opts": ["included", "inspired", "inclined", "involved"], "ci": 1}, {"s": "Eventually, Michael [BLANK] the Lion Lights system for many of his neighbours.", "opts": ["insisted", "installed", "involved", "invaded"], "ci": 1}, {"s": "He had [BLANK] her to push herself so that one day she might achieve the rank of Grand Master.", "opts": ["involved", "intended", "impressed", "inspired"], "ci": 3}]}, {"id": "ws", "title": "Глаголы на S", "type": "mc", "theory": "\n<p>Похожие глаголы на одну букву — выбирайте по смыслу и сочетаемости.</p>\n<ul>\n<li><b>A:</b> <i>allow</i> sb to do (разрешать), <i>agree</i> to do (соглашаться), <i>admit</i> that (признавать), <i>approve of</i> (одобрять), <i>pay attention</i>.</li>\n<li><b>D:</b> <i>develop</i> (создавать/разрабатывать) ≠ <i>departure</i> (уход/отъезд).</li>\n<li><b>I:</b> <i>inspire</i> sb to do / inspired by (вдохновлять), <i>install</i> (устанавливать).</li>\n<li><b>S:</b> <i>suggest</i> that (предлагать идею), <i>be supposed to</i> (предполагается, что).</li>\n<li><b>P:</b> <i>predict</i> (предсказывать), <i>prevent</i> (предотвращать), <i>provide</i> (обеспечивать), <i>pretend</i> to (притворяться), <i>permission</i>.</li>\n<li><b>re-:</b> <i>remind sb of/that</i> (напоминать) ≠ <i>remember</i> (помнить); <i>realise</i> (осознать), <i>recognise</i> (узнать), <i>rely on</i>, <i>require</i>, <i>recite</i>, <i>resemblance</i>, <i>regret</i>.</li>\n</ul>\n<p>Частая ловушка: <b>remind</b> (напоминать кому‑то) vs <b>remember</b> (самому помнить). И <b>suggest</b> не употребляется с инфинитивом: <i>suggest that sb (should) do</i>.</p>\n", "items": [{"s": "Max [BLANK] that Ronda meet him in Hartwood's the week after the wedding of her sister.", "opts": ["supplied", "submitted", "suggested", "substituted"], "ci": 2}, {"s": "She was [BLANK] to meet the world's greatest living chess player, which was a great honour for her.", "opts": ["supposed", "supplied", "suspected", "succeeded"], "ci": 0}]}, {"id": "wp", "title": "Глаголы на P", "type": "mc", "theory": "\n<p>Похожие глаголы на одну букву — выбирайте по смыслу и сочетаемости.</p>\n<ul>\n<li><b>A:</b> <i>allow</i> sb to do (разрешать), <i>agree</i> to do (соглашаться), <i>admit</i> that (признавать), <i>approve of</i> (одобрять), <i>pay attention</i>.</li>\n<li><b>D:</b> <i>develop</i> (создавать/разрабатывать) ≠ <i>departure</i> (уход/отъезд).</li>\n<li><b>I:</b> <i>inspire</i> sb to do / inspired by (вдохновлять), <i>install</i> (устанавливать).</li>\n<li><b>S:</b> <i>suggest</i> that (предлагать идею), <i>be supposed to</i> (предполагается, что).</li>\n<li><b>P:</b> <i>predict</i> (предсказывать), <i>prevent</i> (предотвращать), <i>provide</i> (обеспечивать), <i>pretend</i> to (притворяться), <i>permission</i>.</li>\n<li><b>re-:</b> <i>remind sb of/that</i> (напоминать) ≠ <i>remember</i> (помнить); <i>realise</i> (осознать), <i>recognise</i> (узнать), <i>rely on</i>, <i>require</i>, <i>recite</i>, <i>resemblance</i>, <i>regret</i>.</li>\n</ul>\n<p>Частая ловушка: <b>remind</b> (напоминать кому‑то) vs <b>remember</b> (самому помнить). И <b>suggest</b> не употребляется с инфинитивом: <i>suggest that sb (should) do</i>.</p>\n", "items": [{"s": "Yet the island [BLANK] by the traditional method appeared shortly after, as promised.", "opts": ["pretended", "prevented", "prepared", "predicted"], "ci": 3}, {"s": "One day the boy decided to protect their sheep and [BLANK] lions' attacks.", "opts": ["persuade", "prevent", "propose", "pretend"], "ci": 1}, {"s": "She has created her own charitable organization that [BLANK] educational opportunities for youth.", "opts": ["predicts", "pretends", "provides", "permits"], "ci": 2}, {"s": "I know I shouldn't have done that without your [BLANK], but you have such a talent for writing.", "opts": ["permission", "promise", "proposal", "possibility"], "ci": 0}, {"s": "Barbara never [BLANK] to love this place.", "opts": ["presented", "preserved", "pretended", "previewed"], "ci": 2}]}, {"id": "wre", "title": "Глаголы на re-", "type": "mc", "theory": "\n<p>Похожие глаголы на одну букву — выбирайте по смыслу и сочетаемости.</p>\n<ul>\n<li><b>A:</b> <i>allow</i> sb to do (разрешать), <i>agree</i> to do (соглашаться), <i>admit</i> that (признавать), <i>approve of</i> (одобрять), <i>pay attention</i>.</li>\n<li><b>D:</b> <i>develop</i> (создавать/разрабатывать) ≠ <i>departure</i> (уход/отъезд).</li>\n<li><b>I:</b> <i>inspire</i> sb to do / inspired by (вдохновлять), <i>install</i> (устанавливать).</li>\n<li><b>S:</b> <i>suggest</i> that (предлагать идею), <i>be supposed to</i> (предполагается, что).</li>\n<li><b>P:</b> <i>predict</i> (предсказывать), <i>prevent</i> (предотвращать), <i>provide</i> (обеспечивать), <i>pretend</i> to (притворяться), <i>permission</i>.</li>\n<li><b>re-:</b> <i>remind sb of/that</i> (напоминать) ≠ <i>remember</i> (помнить); <i>realise</i> (осознать), <i>recognise</i> (узнать), <i>rely on</i>, <i>require</i>, <i>recite</i>, <i>resemblance</i>, <i>regret</i>.</li>\n</ul>\n<p>Частая ловушка: <b>remind</b> (напоминать кому‑то) vs <b>remember</b> (самому помнить). И <b>suggest</b> не употребляется с инфинитивом: <i>suggest that sb (should) do</i>.</p>\n", "items": [{"s": "Read this, she commanded, then [BLANK] her manners she added, Oh, I'm so sorry. Hello, Miss Simms.", "opts": ["reminding", "reviewing", "revising", "remembering"], "ci": 3}, {"s": "She [BLANK] then why they had insisted that she join them.", "opts": ["reviewed", "regretted", "recalled", "realized"], "ci": 3}, {"s": "After that successful presentation his invention was [BLANK] globally.", "opts": ["recovered", "remarked", "recognized", "remained"], "ci": 2}, {"s": "Doesn't its shape [BLANK] you of an elephant?", "opts": ["review", "remember", "reflect", "remind"], "ci": 3}, {"s": "You should [BLANK] that the number of times you'll need to repeat the apology may vary.", "opts": ["review", "revise", "remember", "remind"], "ci": 2}, {"s": "Victoria Green [BLANK] young people that they can accomplish their dreams through hard work.", "opts": ["reviews", "reminds", "revises", "remembers"], "ci": 1}, {"s": "Mrs. Thompson often kept [BLANK] Henry of his wonderful talent.", "opts": ["recovering", "realizing", "reminding", "remembering"], "ci": 2}, {"s": "The only tool you might [BLANK] on in traditional navigation is an outstretched hand.", "opts": ["rely", "recall", "refer", "reply"], "ci": 0}, {"s": "Navigators get little sleep because traditional navigation [BLANK] non-stop analysis of the natural world.", "opts": ["reserves", "requests", "requires", "reckons"], "ci": 2}, {"s": "That's when he [BLANK]: these big cats were afraid of moving lights!", "opts": ["released", "recovered", "realised", "recognised"], "ci": 2}, {"s": "They were among Brent Horn's supporters. They were much [BLANK] by everyone.", "opts": ["respected", "remained", "recognized", "regarded"], "ci": 0}, {"s": "They would look like twins, so close was their [BLANK].", "opts": ["resemblance", "reproduction", "recollection", "responsibility"], "ci": 0}, {"s": "Jason knew so much about his grandfather and [BLANK] never meeting him in person.", "opts": ["regretted", "revealed", "remained", "registered"], "ci": 0}, {"s": "As they drove closer to Chicago, the ladies were [BLANK] facts from the guidebook, their little road ritual.", "opts": ["reflecting", "reciting", "recovering", "restoring"], "ci": 1}, {"s": "In 1985 when the master navigator [BLANK] that the ship was within a few miles of land, nobody believed him.", "opts": ["extended", "announced", "promoted", "presented"], "ci": 1}]}]};
+
+/* ---- storage shim (works on GitHub Pages; safe in sandboxes) ---- */
+const Store = (function(){
+  let ok=true, mem={};
+  try{ const k="__t"; localStorage.setItem(k,"1"); localStorage.removeItem(k); }catch(e){ ok=false; }
+  return {
+    get(k){ try{ return ok ? localStorage.getItem(k) : (mem[k] ?? null); }catch(e){ return mem[k] ?? null; } },
+    set(k,v){ try{ ok ? localStorage.setItem(k,v) : (mem[k]=v); }catch(e){ mem[k]=v; } },
+    del(k){ try{ ok ? localStorage.removeItem(k) : delete mem[k]; }catch(e){ delete mem[k]; } }
+  };
+})();
+const SKEY="ege_trainer_progress_v1";
+let progress = (function(){ try{ return JSON.parse(Store.get(SKEY)||"{}"); }catch(e){ return {}; } })();
+function saveProgress(){ Store.set(SKEY, JSON.stringify(progress)); }
+
+/* status array per category: 0 unseen, 1 correct, 2 wrong */
+function statusOf(cat){
+  if(!progress[cat.id] || progress[cat.id].length!==cat.items.length){
+    progress[cat.id] = new Array(cat.items.length).fill(0);
+  }
+  return progress[cat.id];
+}
+function doneCount(cat){ return statusOf(cat).filter(x=>x===1).length; }
+
+const ALL = DATA.grammar.concat(DATA.mc);
+function catById(id){ return ALL.find(c=>c.id===id); }
+
+/* ---- answer normalization for transform ---- */
+function norm(s){
+  return (s||"").toLowerCase()
+    .replace(/[\u2018\u2019\u02bc\u0060\u00b4]/g,"'")
+    .replace(/\s+/g," ")
+    .trim()
+    .replace(/^the\s+/,"");
+}
+function checkTransform(input, answers){
+  const v = norm(input);
+  return answers.some(a=>norm(a)===v);
+}
+
+/* ---- rendering: home ---- */
+const $home = document.getElementById("home");
+const $cat  = document.getElementById("category");
+
+function renderHome(){
+  $cat.hidden = true; $home.hidden = false;
+  const tot = ALL.reduce((s,c)=>s+c.items.length,0);
+  const done = ALL.reduce((s,c)=>s+doneCount(c),0);
+  document.getElementById("sTotal").textContent = tot;
+  document.getElementById("sDone").textContent = done;
+  const pct = tot ? Math.round(done/tot*100) : 0;
+  document.getElementById("sPct").textContent = pct+"%";
+  document.getElementById("sBar").style.width = pct+"%";
+  document.getElementById("gCount").textContent = DATA.grammar.length+" тем";
+  document.getElementById("mCount").textContent = DATA.mc.length+" тем";
+  buildCards("grammarCards", DATA.grammar);
+  buildCards("mcCards", DATA.mc);
+  window.scrollTo(0,0);
+}
+function buildCards(containerId, list){
+  const box = document.getElementById(containerId);
+  box.innerHTML="";
+  list.forEach(cat=>{
+    const n = cat.items.length, d = doneCount(cat);
+    const pct = n ? Math.round(d/n*100) : 0;
+    const b = document.createElement("button");
+    b.className="card"; b.type="button";
+    b.innerHTML =
+      '<div class="ttl">'+cat.title+'</div>'+
+      '<div class="meta">'+
+        '<span class="qty">'+n+' заданий</span>'+
+        (d>0 ? '<span class="mini"><i style="width:'+pct+'%"></i></span><span class="done">'+d+'/'+n+'</span>' :
+               '<span class="mini"><i style="width:0%"></i></span>')+
+      '</div>';
+    b.addEventListener("click", ()=>openCategory(cat.id));
+    box.appendChild(b);
+  });
+}
+
+/* ---- category session state ---- */
+let S = null;
+function openCategory(id){
+  const cat = catById(id);
+  S = { cat, idx:0, checked:false, correctNow:false, locked:false, theoryOpen:false,
+        order:[...cat.items.keys()] };
+  renderCategory();
+}
+function renderCategory(){
+  $home.hidden = true; $cat.hidden = false;
+  const cat = S.cat;
+  $cat.innerHTML =
+    '<div class="cat-head">'+
+      '<button class="back" id="backBtn" aria-label="Назад">&#8592;</button>'+
+      '<div class="info"><h2>'+cat.title+'</h2><div class="sub">'+
+        (cat.type==="transform" ? "Впишите слово в нужной форме" : "Выберите правильный вариант")+
+        ' · '+cat.items.length+' заданий</div></div>'+
+      '<button class="theory-btn'+(S.theoryOpen?' on':'')+'" id="theoryBtn">&#9776; Теория</button>'+
+    '</div>'+
+    '<div class="cat-bar"><i id="catBar"></i></div>'+
+    '<div class="cat-progress-row"><span id="catPos"></span><span id="catOk"></span></div>'+
+    '<div class="theory'+(S.theoryOpen?' open':'')+'" id="theoryPanel">'+cat.theory+'</div>'+
+    '<div id="stage"></div>';
+  document.getElementById("backBtn").addEventListener("click", ()=>{ renderHome(); });
+  document.getElementById("theoryBtn").addEventListener("click", toggleTheory);
+  renderStage();
+  window.scrollTo(0,0);
+}
+function toggleTheory(){
+  S.theoryOpen = !S.theoryOpen;
+  document.getElementById("theoryPanel").classList.toggle("open", S.theoryOpen);
+  document.getElementById("theoryBtn").classList.toggle("on", S.theoryOpen);
+}
+function updateBars(){
+  const cat=S.cat, n=cat.items.length, d=doneCount(cat);
+  document.getElementById("catBar").style.width = (n?Math.round(d/n*100):0)+"%";
+  document.getElementById("catPos").textContent = "Задание "+(S.idx+1)+" из "+n;
+  const okN = doneCount(cat);
+  document.getElementById("catOk").innerHTML = 'верно: <span style="color:var(--ok);font-weight:600">'+okN+'</span>';
+}
+
+function renderStage(){
+  const cat=S.cat;
+  if(S.idx>=cat.items.length){ renderSummary(); return; }
+  updateBars();
+  S.checked=false; S.correctNow=false; S.locked=false;
+  const it = cat.items[S.idx];
+  const stage = document.getElementById("stage");
+  const parts = it.s.split("[BLANK]");
+
+  if(cat.type==="transform"){
+    const sentenceHTML =
+      escapeHTML(parts[0])+
+      '<span class="slot" id="slot">?</span>'+
+      escapeHTML(parts[1]||"")+
+      '<span class="cue">'+escapeHTML(it.cue)+'</span>';
+    stage.innerHTML =
+      '<div class="ex">'+
+        '<div class="q-index">'+cat.title+'</div>'+
+        '<div class="sentence">'+sentenceHTML+'</div>'+
+        '<div class="answer-row">'+
+          '<input id="ansInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ваш ответ…">'+
+          '<button class="btn" id="checkBtn">Проверить</button>'+
+        '</div>'+
+        '<div class="feedback" id="fb"></div>'+
+      '</div>'+
+      controlsHTML();
+    bindCommonControls();
+    const input=document.getElementById("ansInput");
+    input.addEventListener("keydown",(e)=>{
+      if(e.key==="Enter"){ e.preventDefault(); S.checked ? next() : doCheckTransform(); }
+    });
+    document.getElementById("checkBtn").addEventListener("click", ()=> S.checked ? next() : doCheckTransform());
+    setTimeout(()=>input.focus(),30);
+  } else {
+    // MC — shuffle options, remember correct text
+    const correctText = it.opts[it.ci];
+    const shuffled = shuffle(it.opts.map((t,i)=>({t,correct:i===it.ci})));
+    S.mc = {correctText, shuffled};
+    const sentenceHTML = escapeHTML(parts[0])+'<span class="slot" id="slot">?</span>'+escapeHTML(parts[1]||"");
+    const keys=["1","2","3","4","5"];
+    let optsHTML="";
+    shuffled.forEach((o,i)=>{
+      optsHTML += '<button class="opt" data-i="'+i+'"><span class="key">'+keys[i]+'</span><span>'+escapeHTML(o.t)+'</span></button>';
+    });
+    stage.innerHTML =
+      '<div class="ex">'+
+        '<div class="q-index">'+cat.title+'</div>'+
+        '<div class="sentence">'+sentenceHTML+'</div>'+
+        '<div class="opts" id="opts">'+optsHTML+'</div>'+
+        '<div class="feedback" id="fb"></div>'+
+      '</div>'+
+      controlsHTML();
+    bindCommonControls();
+    document.querySelectorAll(".opt").forEach(btn=>{
+      btn.addEventListener("click", ()=> chooseMC(parseInt(btn.dataset.i,10)));
+    });
+  }
+  refreshControlButtons();
+}
+
+function controlsHTML(){
+  return '<div class="controls">'+
+    '<button class="btn ghost" id="prevBtn">&#8592; Назад</button>'+
+    '<button class="btn ghost" id="revealBtn">Показать ответ</button>'+
+    '<span class="spacer"></span>'+
+    '<button class="icon-btn" id="shuffleBtn" title="Перемешать задания" aria-label="Перемешать">&#8646;</button>'+
+    '<button class="btn" id="nextBtn">Далее &#8594;</button>'+
+  '</div>'+
+  '<div class="counter" id="counter"></div>';
+}
+function bindCommonControls(){
+  document.getElementById("prevBtn").addEventListener("click", prev);
+  document.getElementById("revealBtn").addEventListener("click", reveal);
+  document.getElementById("shuffleBtn").addEventListener("click", shuffleCategory);
+  document.getElementById("nextBtn").addEventListener("click", next);
+}
+function refreshControlButtons(){
+  const prevB=document.getElementById("prevBtn");
+  const nextB=document.getElementById("nextBtn");
+  const revB=document.getElementById("revealBtn");
+  if(prevB) prevB.disabled = (S.idx===0);
+  if(nextB) nextB.disabled = !S.checked;
+  if(revB) revB.disabled = S.checked;
+  const cnt=document.getElementById("counter");
+  if(cnt){
+    const cat=S.cat;
+    cnt.innerHTML = 'Пройдено <b>'+doneCount(cat)+'</b> из <b>'+cat.items.length+'</b> · верно <span class="ok-n">'+doneCount(cat)+'</span>';
+  }
+}
+
+/* ---- transform check ---- */
+function doCheckTransform(){
+  if(S.checked) return;
+  const it=S.cat.items[S.idx];
+  const input=document.getElementById("ansInput");
+  const val=input.value;
+  if(!val.trim()){ input.focus(); return; }
+  const good=checkTransform(val, it.a);
+  S.checked=true; S.correctNow=good;
+  const slot=document.getElementById("slot");
+  const fb=document.getElementById("fb");
+  input.classList.add(good?"good":"err");
+  input.readOnly=true;
+  slot.textContent = good ? norm(val) : it.a[0];
+  slot.classList.add("filled", good?"good":"err");
+  if(good){
+    fb.className="feedback good"; fb.innerHTML='&#10003; Верно!';
+  }else{
+    fb.className="feedback err";
+    fb.innerHTML='&#10007; Правильный ответ: <span class="corr">'+escapeHTML(it.a[0])+'</span>'+
+      (it.a.length>1 ? ' <span style="color:var(--muted)">(также: '+it.a.slice(1).map(escapeHTML).join(", ")+')</span>' : '');
+  }
+  recordResult(good);
+  const cb=document.getElementById("checkBtn"); if(cb) cb.textContent="Далее";
+  refreshControlButtons();
+}
+
+/* ---- MC choose ---- */
+function chooseMC(i){
+  if(S.locked) return;
+  S.locked=true; S.checked=true;
+  const chosen=S.mc.shuffled[i];
+  const good=chosen.correct;
+  S.correctNow=good;
+  const btns=document.querySelectorAll(".opt");
+  btns.forEach((b,j)=>{
+    b.disabled=true;
+    const o=S.mc.shuffled[j];
+    if(o.correct) b.classList.add("good");
+    else if(j===i) b.classList.add("err");
+    else b.classList.add("dim");
+  });
+  const fb=document.getElementById("fb");
+  if(good){ fb.className="feedback good"; fb.innerHTML='&#10003; Верно!'; }
+  else{ fb.className="feedback err"; fb.innerHTML='&#10007; Правильный ответ: <span class="corr">'+escapeHTML(S.mc.correctText)+'</span>'; }
+  const slot=document.getElementById("slot");
+  if(slot){ slot.textContent=S.mc.correctText; slot.classList.add("filled", good?"good":"err"); }
+  recordResult(good);
+  refreshControlButtons();
+}
+
+/* ---- reveal ---- */
+function reveal(){
+  if(S.checked) return;
+  const cat=S.cat, it=cat.items[S.idx];
+  S.checked=true; S.correctNow=false;
+  if(cat.type==="transform"){
+    const input=document.getElementById("ansInput");
+    input.readOnly=true; input.classList.add("err");
+    const slot=document.getElementById("slot");
+    slot.textContent=it.a[0]; slot.classList.add("filled","err");
+    const fb=document.getElementById("fb");
+    fb.className="feedback err";
+    fb.innerHTML='Ответ: <span class="corr">'+escapeHTML(it.a[0])+'</span>'+
+      (it.a.length>1 ? ' <span style="color:var(--muted)">(также: '+it.a.slice(1).map(escapeHTML).join(", ")+')</span>' : '');
+    const cb=document.getElementById("checkBtn"); if(cb) cb.textContent="Далее";
+  }else{
+    S.locked=true;
+    document.querySelectorAll(".opt").forEach((b,j)=>{
+      b.disabled=true;
+      if(S.mc.shuffled[j].correct) b.classList.add("good"); else b.classList.add("dim");
+    });
+    const slot=document.getElementById("slot");
+    if(slot){ slot.textContent=S.mc.correctText; slot.classList.add("filled","err"); }
+    const fb=document.getElementById("fb");
+    fb.className="feedback err"; fb.innerHTML='Ответ: <span class="corr">'+escapeHTML(S.mc.correctText)+'</span>';
+  }
+  recordResult(false); // revealed counts as not-correct
+  refreshControlButtons();
+}
+
+/* ---- record (mark wrong=2 only if not already correct=1) ---- */
+function recordResult(good){
+  const st=statusOf(S.cat);
+  if(good) st[S.idx]=1;
+  else if(st[S.idx]!==1) st[S.idx]=2;
+  saveProgress();
+}
+
+/* ---- navigation ---- */
+function next(){
+  if(!S.checked) return;
+  S.idx++;
+  renderStage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function prev(){
+  if(S.idx===0) return;
+  S.idx--;
+  renderStage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function shuffleCategory(){
+  // reshuffle order of items in this category for variety
+  const cat=S.cat;
+  const pairs = cat.items.map((it,i)=>({it,st:statusOf(cat)[i]}));
+  for(let i=pairs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pairs[i],pairs[j]]=[pairs[j],pairs[i]]; }
+  cat.items = pairs.map(p=>p.it);
+  progress[cat.id] = pairs.map(p=>p.st);
+  saveProgress();
+  S.idx=0;
+  renderStage();
+}
+
+/* ---- summary ---- */
+function renderSummary(){
+  const cat=S.cat, n=cat.items.length, ok=doneCount(cat);
+  const pct=n?Math.round(ok/n*100):0;
+  const stage=document.getElementById("stage");
+  document.getElementById("catBar").style.width=pct+"%";
+  document.getElementById("catPos").textContent="Тема пройдена";
+  document.getElementById("catOk").innerHTML='верно: <span style="color:var(--ok);font-weight:600">'+ok+'</span>';
+  let msg;
+  if(pct===100) msg="Идеально! Все ответы верны.";
+  else if(pct>=80) msg="Отличный результат. Осталось закрыть пару пробелов.";
+  else if(pct>=50) msg="Неплохо. Загляните в теорию и пройдите ещё раз.";
+  else msg="Стоит повторить теорию и потренироваться снова.";
+  stage.innerHTML =
+    '<div class="summary">'+
+      '<div class="big'+(pct>=80?'':' accent')+'">'+pct+'%</div>'+
+      '<h3>'+ok+' из '+n+' верно</h3>'+
+      '<p>'+msg+'</p>'+
+      '<div class="controls">'+
+        '<button class="btn ghost" id="menuBtn">В меню</button>'+
+        '<button class="btn" id="againBtn">Пройти заново</button>'+
+      '</div>'+
+    '</div>';
+  document.getElementById("menuBtn").addEventListener("click", renderHome);
+  document.getElementById("againBtn").addEventListener("click", ()=>{
+    progress[cat.id]=new Array(cat.items.length).fill(0);
+    saveProgress();
+    S.idx=0; renderStage();
+  });
+}
+
+/* ---- helpers ---- */
+function escapeHTML(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* keyboard 1-4 for MC */
+document.addEventListener("keydown",(e)=>{
+  if($cat.hidden || !S || S.cat.type!=="mc" || S.locked) return;
+  if(["1","2","3","4","5"].includes(e.key)){
+    const idx=parseInt(e.key,10)-1;
+    const btn=document.querySelector('.opt[data-i="'+idx+'"]');
+    if(btn) chooseMC(idx);
+  }
+});
+
+/* reset all */
+document.getElementById("resetAll").addEventListener("click", ()=>{
+  if(confirm("Сбросить весь прогресс по всем темам?")){
+    progress={}; saveProgress(); renderHome();
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>
